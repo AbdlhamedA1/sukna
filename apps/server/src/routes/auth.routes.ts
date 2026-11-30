@@ -18,7 +18,10 @@ import {
 
 export const authRouter = Router();
 
-authRouter.use(authRateLimiter);
+// Brute-force limiter for credential flows. The read-only session check (/me) is
+// excluded: the website calls it on every page load, so counting it would lock
+// out people who share an IP (campus Wi-Fi, mobile carrier NAT).
+authRouter.use((req, res, next) => (req.method === 'GET' && req.path === '/me' ? next() : authRateLimiter(req, res, next)));
 
 // Public flows
 authRouter.post(
