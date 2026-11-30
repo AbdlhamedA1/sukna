@@ -8,6 +8,8 @@ export interface ApartmentAdminItem {
   title: string;
   description: string;
   rentalPrice: number;
+  priceUnit?: 'month' | 'term';
+  depositAmount?: number;
   rentalType: 'entire' | 'shared' | 'private_room';
   bedrooms: number;
   bathrooms: number;
@@ -29,6 +31,8 @@ export interface CreateApartmentBody {
   title: string;
   description: string;
   rentalPrice: number;
+  priceUnit?: 'month' | 'term';
+  depositAmount?: number;
   rentalType: ApartmentAdminItem['rentalType'];
   bedrooms: number;
   bathrooms: number;

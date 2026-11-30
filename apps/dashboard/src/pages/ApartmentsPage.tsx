@@ -62,6 +62,8 @@ export function ApartmentsPage() {
         title: String(values.title),
         description: String(values.description),
         rentalPrice: Number(values.rentalPrice),
+        priceUnit: (values.priceUnit as 'month' | 'term') ?? 'month',
+        depositAmount: values.depositAmount ? Number(values.depositAmount) : undefined,
         rentalType: values.rentalType as ApartmentAdminItem['rentalType'],
         bedrooms: Number(values.bedrooms),
         bathrooms: Number(values.bathrooms),
@@ -92,7 +94,7 @@ export function ApartmentsPage() {
           <div>
             <div className="font-semibold">{a.title}</div>
             <div className="text-xs text-brand-muted">
-              {a.buildingId?.name} - EGP {a.rentalPrice.toLocaleString()}/mo
+              {a.buildingId?.name} - EGP {a.rentalPrice.toLocaleString()}/{a.priceUnit === 'term' ? 'term' : 'mo'}
             </div>
           </div>
         </div>
@@ -244,8 +246,19 @@ export function ApartmentsPage() {
             <Input.TextArea rows={3} maxLength={3000} />
           </Form.Item>
           <div className="grid grid-cols-2 gap-3">
-            <Form.Item name="rentalPrice" label="Price (EGP/mo)" rules={[{ required: true }]}>
+            <Form.Item name="rentalPrice" label="Price (EGP)" rules={[{ required: true }]}>
               <InputNumber min={100} max={500000} className="w-full" />
+            </Form.Item>
+            <Form.Item name="priceUnit" label="Price per" initialValue="month">
+              <Select
+                options={[
+                  { value: 'month', label: 'Month' },
+                  { value: 'term', label: 'Academic term' },
+                ]}
+              />
+            </Form.Item>
+            <Form.Item name="depositAmount" label="Deposit (EGP, optional)">
+              <InputNumber min={0} max={500000} className="w-full" />
             </Form.Item>
             <Form.Item
               name="rentalType"

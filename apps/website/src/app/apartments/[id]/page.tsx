@@ -14,6 +14,8 @@ interface ApartmentDetail {
   title: string;
   description: string;
   rentalPrice: number;
+  priceUnit?: 'month' | 'term';
+  depositAmount?: number;
   rentalType: string;
   bedrooms: number;
   bathrooms: number;
@@ -179,7 +181,15 @@ export default function ApartmentDetailPage() {
               <div className="flex items-start justify-between gap-3">
                 <p className="text-2xl font-bold text-brand-accent">
                   EGP {apartment.rentalPrice.toLocaleString()}
-                  <span className="text-base font-normal text-brand-muted"> /month</span>
+                  <span className="text-base font-normal text-brand-muted">
+                    {' '}
+                    /{apartment.priceUnit === 'term' ? 'term' : 'month'}
+                  </span>
+                  {apartment.depositAmount ? (
+                    <span className="mt-1 block text-sm font-medium text-brand-muted">
+                      + EGP {apartment.depositAmount.toLocaleString()} deposit
+                    </span>
+                  ) : null}
                 </p>
                 <div className="flex items-center gap-2">
                   <a

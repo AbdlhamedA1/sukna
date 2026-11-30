@@ -61,6 +61,8 @@ export async function listApartments(req: Request, res: Response, next: NextFunc
     if (q.floor !== undefined) filter.floor = q.floor;
     if (q.furnishedStatus) filter.furnishedStatus = q.furnishedStatus;
     if (q.minPrice !== undefined || q.maxPrice !== undefined) {
+      // The filter is a monthly rent range, so per-term listings are excluded from it.
+      filter.priceUnit = { $ne: 'term' };
       filter.rentalPrice = {
         ...(q.minPrice !== undefined ? { $gte: q.minPrice } : {}),
         ...(q.maxPrice !== undefined ? { $lte: q.maxPrice } : {}),

@@ -55,7 +55,7 @@ export function ApartmentCard({ apartment }: { apartment: ApartmentListItem }) {
       <div className="flex flex-1 flex-col gap-1.5 p-5">
         <p className="text-xl font-extrabold text-brand-primary">
           EGP {apartment.rentalPrice.toLocaleString()}
-          <span className="text-sm font-normal text-brand-muted"> /month</span>
+          <span className="text-sm font-normal text-brand-muted"> /{apartment.priceUnit === 'term' ? 'term' : 'month'}</span>
         </p>
         <h3 className="line-clamp-1 font-bold text-brand-ink">{apartment.title}</h3>
         <p className="line-clamp-1 text-sm text-brand-muted">

@@ -2,6 +2,8 @@ export interface ApartmentListItem {
   _id: string;
   title: string;
   rentalPrice: number;
+  priceUnit?: 'month' | 'term';
+  depositAmount?: number;
   rentalType: 'entire' | 'shared' | 'private_room';
   bedrooms: number;
   bathrooms: number;

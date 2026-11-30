@@ -64,6 +64,8 @@ export const createApartmentSchema = z
     title: z.string().trim().min(5).max(150),
     description: z.string().min(20).max(3000),
     rentalPrice: z.number().min(100).max(500000),
+    priceUnit: z.enum(['month', 'term']).default('month'),
+    depositAmount: z.number().min(0).max(500000).optional(),
     rentalType: z.enum(['entire', 'shared', 'private_room']).default('entire'),
     bedrooms: z.number().int().min(1).max(15),
     bathrooms: z.number().int().min(1).max(10),

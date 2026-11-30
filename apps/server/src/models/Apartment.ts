@@ -10,6 +10,8 @@ export interface IApartment extends Document {
   title: string;
   description: string;
   rentalPrice: number;
+  priceUnit: 'month' | 'term';
+  depositAmount?: number;
   rentalType: RentalType;
   bedrooms: number;
   bathrooms: number;
@@ -37,6 +39,8 @@ const apartmentSchema = new Schema<IApartment>(
     title: { type: String, required: true, trim: true, minlength: 5, maxlength: 150 },
     description: { type: String, required: true, minlength: 20, maxlength: 3000 },
     rentalPrice: { type: Number, required: true, min: 100, max: 500000 },
+    priceUnit: { type: String, enum: ['month', 'term'], default: 'month' },
+    depositAmount: { type: Number, min: 0, max: 500000 },
     rentalType: {
       type: String,
       required: true,
