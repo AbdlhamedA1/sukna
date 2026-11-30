@@ -56,8 +56,8 @@ const apartmentSchema = new Schema<IApartment>(
       type: [String],
       required: true,
       validate: [
-        (value: string[]) => value.length >= 1 && value.length <= 15,
-        'An apartment must have between 1 and 15 images.',
+        (value: string[]) => value.length >= 1 && value.length <= 30,
+        'An apartment must have between 1 and 30 images.',
       ],
     },
     imagePublicIds: { type: [String], required: true },

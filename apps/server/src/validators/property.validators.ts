@@ -69,8 +69,8 @@ export const createApartmentSchema = z
     bathrooms: z.number().int().min(1).max(10),
     floor: z.number().int().min(-2).max(50),
     furnishedStatus: z.enum(['furnished', 'semi_furnished', 'unfurnished']).default('unfurnished'),
-    images: z.array(z.string().url()).min(1).max(10),
-    imagePublicIds: z.array(z.string()).min(1).max(10),
+    images: z.array(z.string().url()).min(1).max(30),
+    imagePublicIds: z.array(z.string()).min(1).max(30),
     ownerName: z.string().trim().min(2).max(100),
     ownerPhone: z.string().transform((val, ctx) => {
       const normalized = normalizeEgyptianPhone(val);
