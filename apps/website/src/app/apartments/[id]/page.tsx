@@ -25,7 +25,7 @@ interface ApartmentDetail {
   floor: number | null;
   floorNote?: string;
   furnishedStatus: string | null;
-  nearbyPlaces?: { name: string; category: string; distance: string }[];
+  nearbyPlaces?: { name: string; nameAr?: string; category: string; distance: string }[];
   images: string[];
   isFeatured?: boolean;
   buildingId: {
@@ -52,6 +52,19 @@ function mapEmbedQuery(url: string, fallback: string): string {
     url.match(/[?&](?:q|query|ll)=(-?\d+\.\d+)(?:,|%2C)(-?\d+\.\d+)/);
   return m ? `${m[1]},${m[2]}` : fallback;
 }
+
+/** Arabic labels for the nearby-place categories stored on listings. */
+const CATEGORY_AR: Record<string, string> = {
+  Supermarket: 'سوبر ماركت',
+  Pharmacy: 'صيدلية',
+  Restaurant: 'مطعم',
+  Mall: 'مول',
+  University: 'جامعة',
+  Hospital: 'مستشفى',
+  Ambulance: 'إسعاف',
+  'Health unit': 'وحدة صحية',
+  'Medical center': 'مركز طبي',
+};
 
 export default function ApartmentDetailPage() {
   const params = useParams<{ id: string }>();
@@ -349,9 +362,9 @@ export default function ApartmentDetailPage() {
                   {apartment.nearbyPlaces.map((p) => (
                     <li key={p.name} className="flex items-start justify-between gap-3 py-2 text-sm">
                       <span className="text-brand-ink">
-                        {p.name}
+                        {pick(p.name, p.nameAr)}
                         {p.category ? (
-                          <span className="text-brand-muted"> &middot; {p.category}</span>
+                          <span className="text-brand-muted"> &middot; {lang === 'ar' ? (CATEGORY_AR[p.category] ?? p.category) : p.category}</span>
                         ) : null}
                       </span>
                       <span className="shrink-0 font-semibold text-brand-primary">{p.distance}</span>

@@ -4,10 +4,11 @@ export type RentalType = 'entire' | 'shared' | 'private_room';
 export type FurnishedStatus = 'furnished' | 'semi_furnished' | 'unfurnished';
 export type ListingStatus = 'pending' | 'published' | 'rejected' | 'unpublished';
 export type AvailabilityStatus = 'available' | 'rented';
-export type PriceUnit = 'month' | 'bed';
+export type PriceUnit = 'month' | 'term' | 'bed';
 
 export interface INearbyPlace {
   name: string;
+  nameAr?: string;
   category: string;
   distance: string;
 }
@@ -82,6 +83,7 @@ const apartmentSchema = new Schema<IApartment>(
         new Schema(
           {
             name: { type: String, required: true, trim: true, maxlength: 150 },
+            nameAr: { type: String, trim: true, default: '', maxlength: 150 },
             category: { type: String, default: '', maxlength: 50 },
             distance: { type: String, default: '', maxlength: 50 },
           },

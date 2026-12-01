@@ -83,6 +83,7 @@ export const createApartmentSchema = z
       .array(
         z.object({
           name: z.string().trim().min(1).max(150),
+          nameAr: z.string().trim().max(150).default(''),
           category: z.string().trim().max(50).default(''),
           distance: z.string().trim().max(50).default(''),
         }),
