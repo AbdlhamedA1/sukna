@@ -5,13 +5,34 @@ import { httpError } from '../middleware/errorHandler.js';
 import { Apartment } from '../models/Apartment.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { AdvertisingOrder } from '../models/AdvertisingOrder.js';
+import { AdvertisingPackage } from '../models/AdvertisingPackage.js';
 import { Building } from '../models/Building.js';
 
 const PUBLIC_LISTING = {
   isDeleted: false,
   listingStatus: 'published',
   availabilityStatus: 'available',
-} as const;
+  // Hidden once the package period ends. Missing or null expiresAt = no expiry. Evaluated per request.
+  get expiresAt() {
+    return { $not: { $lte: new Date() } };
+  },
+};
+
+/** Start (or restart) the package period now; null package or no duration = no expiry. */
+async function applyPackage(apartment: InstanceType<typeof Apartment>, packageId: unknown) {
+  if (!packageId) {
+    apartment.packageId = null;
+    apartment.packageStartedAt = null;
+    apartment.expiresAt = null;
+    return;
+  }
+  const pkg = await AdvertisingPackage.findById(packageId);
+  if (!pkg) throw httpError(400, 'Package does not exist.');
+  const now = new Date();
+  apartment.packageId = pkg._id;
+  apartment.packageStartedAt = now;
+  apartment.expiresAt = pkg.durationDays ? new Date(now.getTime() + pkg.durationDays * 86400000) : null;
+}
 
 /** Never expose these fields on public reads. */
 const PUBLIC_PROJECTION = '-ownerPhone -internalAdminNotes';
@@ -249,7 +270,10 @@ export async function createApartment(req: Request, res: Response, next: NextFun
     }
 
     // Admin-created listings go live immediately; Unpublish still takes them down.
-    const apartment = await Apartment.create({ ...req.body, listingStatus: 'published' });
+    const { packageId, ...rest } = req.body;
+    const apartment = new Apartment({ ...rest, listingStatus: 'published' });
+    await applyPackage(apartment, packageId);
+    await apartment.save();
     res.status(201).json({ success: true, data: { apartment } });
   } catch (err) {
     next(err);
@@ -262,7 +286,28 @@ export async function updateApartment(req: Request, res: Response, next: NextFun
     if (!Types.ObjectId.isValid(req.params.id)) return next(httpError(404, 'Apartment not found.'));
     const apartment = await Apartment.findOne({ _id: req.params.id, isDeleted: false });
     if (!apartment) return next(httpError(404, 'Apartment not found.'));
-    Object.assign(apartment, req.body);
+    const { packageId, ...rest } = req.body;
+    Object.assign(apartment, rest);
+    if (packageId !== undefined && String(packageId ?? '') !== String(apartment.packageId ?? '')) {
+      await applyPackage(apartment, packageId);
+    }
+    await apartment.save();
+    res.status(200).json({ success: true, data: { apartment } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** POST /apartments/:id/renew - restart the package period (same package, or a new one) and republish. */
+export async function renewApartment(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!Types.ObjectId.isValid(req.params.id)) return next(httpError(404, 'Apartment not found.'));
+    const apartment = await Apartment.findOne({ _id: req.params.id, isDeleted: false });
+    if (!apartment) return next(httpError(404, 'Apartment not found.'));
+    const packageId = req.body.packageId ?? apartment.packageId;
+    if (!packageId) return next(httpError(400, 'Choose a package to renew with.'));
+    await applyPackage(apartment, packageId);
+    apartment.listingStatus = 'published';
     await apartment.save();
     res.status(200).json({ success: true, data: { apartment } });
   } catch (err) {
@@ -355,9 +400,19 @@ export async function listApartmentsAdmin(req: Request, res: Response, next: Nex
     const apartments = await Apartment.find(filter)
       .select('-internalAdminNotes')
       .populate('buildingId', 'name streetAddress governorateId cityId areaId')
+      .populate('packageId', 'nameEn nameAr price durationDays')
       .sort({ createdAt: -1 })
       .limit(500);
-    res.status(200).json({ success: true, data: { apartments } });
+    const now = Date.now();
+    res.status(200).json({
+      success: true,
+      data: {
+        apartments: apartments.map((a) => ({
+          ...a.toObject(),
+          isExpired: Boolean(a.expiresAt && a.expiresAt.getTime() <= now),
+        })),
+      },
+    });
   } catch (err) {
     next(err);
   }

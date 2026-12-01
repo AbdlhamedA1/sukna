@@ -73,6 +73,7 @@ export async function getBuilding(req: Request, res: Response, next: NextFunctio
       isDeleted: false,
       listingStatus: 'published',
       availabilityStatus: 'available',
+      expiresAt: { $not: { $lte: new Date() } },
     }).select('-ownerPhone -internalAdminNotes');
 
     res.status(200).json({ success: true, data: { building, apartments } });

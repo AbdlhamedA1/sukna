@@ -24,11 +24,16 @@ export interface ApartmentAdminItem {
   availabilityStatus: AvailabilityStatus;
   rejectionReason: string;
   buildingId: { _id: string; name: string; streetAddress: string };
+  packageId?: { _id: string; nameEn: string; nameAr: string; price: number; durationDays?: number | null } | null;
+  packageStartedAt?: string | null;
+  expiresAt?: string | null;
+  isExpired?: boolean;
   createdAt: string;
 }
 
 export interface CreateApartmentBody {
   buildingId: string;
+  packageId?: string | null;
   title: string;
   description: string;
   titleAr?: string;
@@ -64,6 +69,10 @@ export const apartmentsApi = apiSlice.injectEndpoints({
       query: ({ id, ...body }) => ({ url: `/apartments/${id}`, method: 'PUT', body }),
       invalidatesTags: ['Apartment'],
     }),
+    renewApartment: builder.mutation<void, { id: string; packageId?: string }>({
+      query: ({ id, ...body }) => ({ url: `/apartments/${id}/renew`, method: 'POST', body }),
+      invalidatesTags: ['Apartment'],
+    }),
     updateApartmentStatus: builder.mutation<
       void,
       { id: string; listingStatus: ListingStatus; rejectionReason?: string; internalAdminNotes?: string }
@@ -89,6 +98,7 @@ export const {
   useGetAdminApartmentsQuery,
   useCreateApartmentMutation,
   useUpdateApartmentMutation,
+  useRenewApartmentMutation,
   useUpdateApartmentStatusMutation,
   useUpdateApartmentAvailabilityMutation,
   useDeleteApartmentMutation,

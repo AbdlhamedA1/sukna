@@ -16,11 +16,13 @@ import {
   useCreateApartmentMutation,
   useDeleteApartmentMutation,
   useGetAdminApartmentsQuery,
+  useRenewApartmentMutation,
   useUpdateApartmentAvailabilityMutation,
   useUpdateApartmentStatusMutation,
   type ApartmentAdminItem,
   type ListingStatus,
 } from '../services/apartmentsApi';
+import { useGetPackagesQuery } from '../services/adminApi';
 import { useGetAdminBuildingsQuery } from '../services/buildingsApi';
 
 const STATUS_COLOR: Record<ListingStatus, string> = {
@@ -36,11 +38,16 @@ export function ApartmentsPage() {
   const { data: apartments = [], isLoading } = useGetAdminApartmentsQuery(statusFilter);
   const { data: buildings = [] } = useGetAdminBuildingsQuery();
   const [createApartment, { isLoading: creating }] = useCreateApartmentMutation();
+  const { data: allPackages = [] } = useGetPackagesQuery();
+  const packages = allPackages.filter((p) => p.isActive);
+  const [renewApartment] = useRenewApartmentMutation();
   const [updateStatus] = useUpdateApartmentStatusMutation();
   const [updateAvailability] = useUpdateApartmentAvailabilityMutation();
   const [deleteApartment] = useDeleteApartmentMutation();
   const [modalOpen, setModalOpen] = useState(false);
   const [form] = Form.useForm();
+  const selectedPackageId = Form.useWatch('packageId', form);
+  const selectedPackage = packages.find((p) => p._id === selectedPackageId);
 
   async function setStatus(id: string, listingStatus: ListingStatus, rejectionReason = '') {
     try {
@@ -63,6 +70,7 @@ export function ApartmentsPage() {
     try {
       await createApartment({
         buildingId: String(values.buildingId),
+        packageId: values.packageId ? String(values.packageId) : null,
         title: String(values.title),
         description: String(values.description),
         titleAr: values.titleAr ? String(values.titleAr) : '',
@@ -131,10 +139,28 @@ export function ApartmentsPage() {
       ),
     },
     {
+      title: 'Package',
+      key: 'package',
+      render: (_: unknown, a: ApartmentAdminItem) =>
+        !a.packageId ? (
+          <span className="text-brand-muted">No package</span>
+        ) : (
+          <div>
+            <div className="font-semibold">{a.packageId.nameEn} / {a.packageId.nameAr}</div>
+            <div className={`text-xs ${a.isExpired ? 'text-red-600' : 'text-brand-muted'}`}>
+              {a.expiresAt
+                ? `${a.isExpired ? 'Expired' : 'Ends'} ${new Date(a.expiresAt).toLocaleDateString('en-GB')}`
+                : 'No expiry (remove manually)'}
+            </div>
+          </div>
+        ),
+    },
+    {
       title: 'Status',
       key: 'status',
       render: (_: unknown, a: ApartmentAdminItem) => (
         <div className="flex flex-col gap-1">
+          {a.isExpired ? <Tag color="red">expired (hidden)</Tag> : null}
           <Tag color={STATUS_COLOR[a.listingStatus]}>{a.listingStatus}</Tag>
           <Tag color={a.availabilityStatus === 'available' ? 'blue' : 'purple'}>
             {a.availabilityStatus}
@@ -147,6 +173,19 @@ export function ApartmentsPage() {
       key: 'actions',
       render: (_: unknown, a: ApartmentAdminItem) => (
         <div className="flex flex-wrap gap-2">
+          {a.packageId && (
+            <Popconfirm
+              title={`Renew with ${a.packageId.nameEn}? The period restarts now and the listing is published.`}
+              onConfirm={() =>
+                renewApartment({ id: a._id })
+                  .unwrap()
+                  .then(() => message.success('Listing renewed.'))
+                  .catch(() => message.error('Renew failed.'))
+              }
+            >
+              <Button size="small" type={a.isExpired ? 'primary' : 'default'}>Renew</Button>
+            </Popconfirm>
+          )}
           {a.listingStatus !== 'published' && (
             <Button size="small" type="primary" onClick={() => setStatus(a._id, 'published')}>
               Publish
@@ -245,6 +284,26 @@ export function ApartmentsPage() {
               placeholder="Select building"
               showSearch
               optionFilterProp="label"
+            />
+          </Form.Item>
+          <Form.Item
+            name="packageId"
+            label="Package"
+            extra={
+              !selectedPackage
+                ? 'No package: the listing never expires.'
+                : selectedPackage.durationDays
+                  ? `Ends on ${new Date(Date.now() + selectedPackage.durationDays * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} (${selectedPackage.durationDays} days from now). Hidden from the website after that.`
+                  : 'No expiry. You remove this listing manually.'
+            }
+          >
+            <Select
+              allowClear
+              placeholder="Choose a package (optional)"
+              options={packages.map((p) => ({
+                value: p._id,
+                label: `${p.nameEn} / ${p.nameAr} - ${p.price} EGP${p.durationDays ? ` - ${p.durationDays} days` : ' - no expiry'}`,
+              }))}
             />
           </Form.Item>
           <Form.Item name="title" label="Title" rules={[{ required: true, min: 5 }]}>

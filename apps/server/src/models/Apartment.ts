@@ -34,6 +34,11 @@ export interface IApartment extends Document {
   imagePublicIds: string[];
   ownerName: string;
   ownerPhone: string;
+  /** Package chosen when the listing was added; null = none (never expires). */
+  packageId?: Types.ObjectId | null;
+  packageStartedAt?: Date | null;
+  /** Listing is hidden from the public site after this date. null = no expiry. */
+  expiresAt?: Date | null;
   listingStatus: ListingStatus;
   availabilityStatus: AvailabilityStatus;
   rejectionReason: string;
@@ -97,6 +102,9 @@ const apartmentSchema = new Schema<IApartment>(
     ownerName: { type: String, required: true, trim: true, minlength: 2, maxlength: 100 },
     // PROTECTED: E.164 format. Never exposed by public APIs (ADR-008).
     ownerPhone: { type: String, required: true, match: [E164_REGEX, 'Must be E.164 format.'] },
+    packageId: { type: Schema.Types.ObjectId, ref: 'AdvertisingPackage', default: null },
+    packageStartedAt: { type: Date, default: null },
+    expiresAt: { type: Date, default: null },
     listingStatus: {
       type: String,
       required: true,

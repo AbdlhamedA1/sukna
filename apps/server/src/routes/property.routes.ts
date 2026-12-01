@@ -10,6 +10,7 @@ import {
   apartmentAvailabilitySchema,
   apartmentQuerySchema,
   apartmentStatusSchema,
+  renewApartmentSchema,
   buildingQuerySchema,
   createApartmentSchema,
   createBuildingSchema,
@@ -83,6 +84,14 @@ apartmentRouter.put(
   csrfHeaderGuard,
   validateBody(updateApartmentSchema),
   apartmentController.updateApartment,
+);
+apartmentRouter.post(
+  '/:id/renew',
+  requireAuth,
+  requireAdmin,
+  csrfHeaderGuard,
+  validateBody(renewApartmentSchema),
+  apartmentController.renewApartment,
 );
 apartmentRouter.patch(
   '/:id/status',

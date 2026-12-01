@@ -6,7 +6,13 @@ import { Apartment } from '../models/Apartment.js';
 import { Favorite } from '../models/Favorite.js';
 
 const PUBLIC_PROJECTION = '-ownerPhone -internalAdminNotes';
-const LIVE = { isDeleted: false, listingStatus: 'published' } as const;
+const LIVE = {
+  isDeleted: false,
+  listingStatus: 'published',
+  get expiresAt() {
+    return { $not: { $lte: new Date() } };
+  },
+};
 
 export async function listFavorites(req: Request, res: Response, next: NextFunction) {
   try {

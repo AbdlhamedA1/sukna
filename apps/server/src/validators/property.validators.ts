@@ -64,6 +64,8 @@ export function normalizeEgyptianPhone(raw: string): string | null {
 export const createApartmentSchema = z
   .object({
     buildingId: objectId,
+    packageId: objectId.nullable().optional(),
+    expiresAt: z.coerce.date().nullable().optional(),
     title: z.string().trim().min(5).max(150),
     titleAr: z.string().trim().max(150).default(''),
     descriptionAr: z.string().max(3000).default(''),
@@ -110,6 +112,8 @@ export const apartmentStatusSchema = z
     internalAdminNotes: z.string().max(1000).default(''),
   })
   .strip();
+
+export const renewApartmentSchema = z.object({ packageId: objectId.optional() }).strip();
 
 export const apartmentAvailabilitySchema = z
   .object({ availabilityStatus: z.enum(['available', 'rented']) })
