@@ -2,13 +2,14 @@ export interface ApartmentListItem {
   _id: string;
   title: string;
   rentalPrice: number;
-  priceUnit?: 'month' | 'term';
+  priceUnit?: 'month' | 'term' | 'bed';
   depositAmount?: number;
   rentalType: 'entire' | 'shared' | 'private_room';
-  bedrooms: number;
-  bathrooms: number;
-  floor: number;
-  furnishedStatus: 'furnished' | 'semi_furnished' | 'unfurnished';
+  bedrooms: number | null;
+  bathrooms: number | null;
+  floor: number | null;
+  floorNote?: string;
+  furnishedStatus: 'furnished' | 'semi_furnished' | 'unfurnished' | null;
   images: string[];
   isFeatured?: boolean;
   buildingId: {

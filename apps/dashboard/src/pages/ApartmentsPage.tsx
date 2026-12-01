@@ -51,6 +51,10 @@ export function ApartmentsPage() {
     }
   }
 
+  function optionalNumber(v: unknown): number | null {
+    return v === undefined || v === null || v === '' ? null : Number(v);
+  }
+
   async function onCreate(values: Record<string, unknown>) {
     const imageLines = String(values.images ?? '')
       .split('\n')
@@ -62,13 +66,13 @@ export function ApartmentsPage() {
         title: String(values.title),
         description: String(values.description),
         rentalPrice: Number(values.rentalPrice),
-        priceUnit: (values.priceUnit as 'month' | 'term') ?? 'month',
+        priceUnit: (values.priceUnit as 'month' | 'term' | 'bed') ?? 'month',
         depositAmount: values.depositAmount ? Number(values.depositAmount) : undefined,
         rentalType: values.rentalType as ApartmentAdminItem['rentalType'],
-        bedrooms: Number(values.bedrooms),
-        bathrooms: Number(values.bathrooms),
-        floor: Number(values.floor),
-        furnishedStatus: values.furnishedStatus as ApartmentAdminItem['furnishedStatus'],
+        bedrooms: optionalNumber(values.bedrooms),
+        bathrooms: optionalNumber(values.bathrooms),
+        floor: optionalNumber(values.floor),
+        furnishedStatus: (values.furnishedStatus as ApartmentAdminItem['furnishedStatus']) ?? null,
         images: imageLines,
         imagePublicIds: imageLines.map(() => 'manual'),
         ownerName: String(values.ownerName),
@@ -94,7 +98,7 @@ export function ApartmentsPage() {
           <div>
             <div className="font-semibold">{a.title}</div>
             <div className="text-xs text-brand-muted">
-              {a.buildingId?.name} - EGP {a.rentalPrice.toLocaleString()}/{a.priceUnit === 'term' ? 'term' : 'mo'}
+              {a.buildingId?.name} - EGP {a.rentalPrice.toLocaleString()}/{a.priceUnit === 'term' ? 'term' : a.priceUnit === 'bed' ? 'bed' : 'mo'}
             </div>
           </div>
         </div>
@@ -104,7 +108,13 @@ export function ApartmentsPage() {
       title: 'Specs',
       key: 'specs',
       render: (_: unknown, a: ApartmentAdminItem) =>
-        `${a.bedrooms} bd / ${a.bathrooms} ba / floor ${a.floor}`,
+        [
+          a.bedrooms ? `${a.bedrooms} bd` : '',
+          a.bathrooms ? `${a.bathrooms} ba` : '',
+          a.floor !== null && a.floor !== undefined ? `floor ${a.floor}` : (a.floorNote ?? ''),
+        ]
+          .filter(Boolean)
+          .join(' / ') || '-',
     },
     {
       title: 'Owner',
@@ -254,6 +264,7 @@ export function ApartmentsPage() {
                 options={[
                   { value: 'month', label: 'Month' },
                   { value: 'term', label: 'Academic term' },
+                  { value: 'bed', label: 'Bed (per month)' },
                 ]}
               />
             </Form.Item>
@@ -274,22 +285,21 @@ export function ApartmentsPage() {
                 ]}
               />
             </Form.Item>
-            <Form.Item name="bedrooms" label="Bedrooms" rules={[{ required: true }]}>
+            <Form.Item name="bedrooms" label="Bedrooms (optional)">
               <InputNumber min={1} max={15} className="w-full" />
             </Form.Item>
-            <Form.Item name="bathrooms" label="Bathrooms" rules={[{ required: true }]}>
+            <Form.Item name="bathrooms" label="Bathrooms (optional)">
               <InputNumber min={1} max={10} className="w-full" />
             </Form.Item>
-            <Form.Item name="floor" label="Floor" rules={[{ required: true }]}>
+            <Form.Item name="floor" label="Floor (optional)">
               <InputNumber min={-2} max={50} className="w-full" />
             </Form.Item>
             <Form.Item
               name="furnishedStatus"
-              label="Furnished"
-              initialValue="unfurnished"
-              rules={[{ required: true }]}
+              label="Furnished (optional)"
             >
               <Select
+                allowClear
                 options={[
                   { value: 'furnished', label: 'Furnished' },
                   { value: 'semi_furnished', label: 'Semi-furnished' },

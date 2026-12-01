@@ -6,7 +6,7 @@ interface ApartmentMeta {
   title?: string;
   description?: string;
   rentalPrice?: number;
-  priceUnit?: 'month' | 'term';
+  priceUnit?: 'month' | 'term' | 'bed';
   images?: string[];
   buildingId?: { name?: string };
 }
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   if (!apartment) return { title: 'Listing not available' };
 
   const price = apartment.rentalPrice
-    ? `EGP ${apartment.rentalPrice.toLocaleString()}/${apartment.priceUnit === 'term' ? 'term' : 'month'}`
+    ? `EGP ${apartment.rentalPrice.toLocaleString()}${apartment.priceUnit === 'bed' ? '/bed per month' : `/${apartment.priceUnit === 'term' ? 'term' : 'month'}`}`
     : '';
   const title = price ? `${apartment.title} — ${price}` : String(apartment.title ?? 'Home');
   const description =

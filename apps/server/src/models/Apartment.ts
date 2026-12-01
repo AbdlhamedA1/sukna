@@ -4,19 +4,30 @@ export type RentalType = 'entire' | 'shared' | 'private_room';
 export type FurnishedStatus = 'furnished' | 'semi_furnished' | 'unfurnished';
 export type ListingStatus = 'pending' | 'published' | 'rejected' | 'unpublished';
 export type AvailabilityStatus = 'available' | 'rented';
+export type PriceUnit = 'month' | 'bed';
+
+export interface INearbyPlace {
+  name: string;
+  category: string;
+  distance: string;
+}
 
 export interface IApartment extends Document {
   buildingId: Types.ObjectId;
   title: string;
   description: string;
   rentalPrice: number;
-  priceUnit: 'month' | 'term';
+  priceUnit: 'month' | 'term' | 'bed';
   depositAmount?: number;
   rentalType: RentalType;
-  bedrooms: number;
-  bathrooms: number;
-  floor: number;
-  furnishedStatus: FurnishedStatus;
+  /** null = the source did not state it; the site hides the row instead of guessing. */
+  bedrooms: number | null;
+  bathrooms: number | null;
+  floor: number | null;
+  /** Free text for a floor range such as "Floors 1-5" when a single number does not fit. */
+  floorNote: string;
+  furnishedStatus: FurnishedStatus | null;
+  nearbyPlaces: INearbyPlace[];
   images: string[];
   imagePublicIds: string[];
   ownerName: string;
@@ -39,7 +50,7 @@ const apartmentSchema = new Schema<IApartment>(
     title: { type: String, required: true, trim: true, minlength: 5, maxlength: 150 },
     description: { type: String, required: true, minlength: 20, maxlength: 3000 },
     rentalPrice: { type: Number, required: true, min: 100, max: 500000 },
-    priceUnit: { type: String, enum: ['month', 'term'], default: 'month' },
+    priceUnit: { type: String, enum: ['month', 'term', 'bed'], default: 'month' },
     depositAmount: { type: Number, min: 0, max: 500000 },
     rentalType: {
       type: String,
@@ -47,14 +58,27 @@ const apartmentSchema = new Schema<IApartment>(
       enum: ['entire', 'shared', 'private_room'],
       default: 'entire',
     },
-    bedrooms: { type: Number, required: true, min: 1, max: 15 },
-    bathrooms: { type: Number, required: true, min: 1, max: 10 },
-    floor: { type: Number, required: true, min: -2, max: 50 },
+    bedrooms: { type: Number, default: null, min: 1, max: 15 },
+    bathrooms: { type: Number, default: null, min: 1, max: 10 },
+    floor: { type: Number, default: null, min: -2, max: 50 },
+    floorNote: { type: String, default: '', maxlength: 100 },
     furnishedStatus: {
       type: String,
-      required: true,
-      enum: ['furnished', 'semi_furnished', 'unfurnished'],
-      default: 'unfurnished',
+      enum: ['furnished', 'semi_furnished', 'unfurnished', null],
+      default: null,
+    },
+    nearbyPlaces: {
+      type: [
+        new Schema(
+          {
+            name: { type: String, required: true, trim: true, maxlength: 150 },
+            category: { type: String, default: '', maxlength: 50 },
+            distance: { type: String, default: '', maxlength: 50 },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
     },
     images: {
       type: [String],

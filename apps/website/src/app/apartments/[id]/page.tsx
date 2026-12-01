@@ -14,13 +14,15 @@ interface ApartmentDetail {
   title: string;
   description: string;
   rentalPrice: number;
-  priceUnit?: 'month' | 'term';
+  priceUnit?: 'month' | 'term' | 'bed';
   depositAmount?: number;
   rentalType: string;
-  bedrooms: number;
-  bathrooms: number;
-  floor: number;
-  furnishedStatus: string;
+  bedrooms: number | null;
+  bathrooms: number | null;
+  floor: number | null;
+  floorNote?: string;
+  furnishedStatus: string | null;
+  nearbyPlaces?: { name: string; category: string; distance: string }[];
   images: string[];
   isFeatured?: boolean;
   buildingId: {
@@ -183,7 +185,7 @@ export default function ApartmentDetailPage() {
                   EGP {apartment.rentalPrice.toLocaleString()}
                   <span className="text-base font-normal text-brand-muted">
                     {' '}
-                    /{apartment.priceUnit === 'term' ? 'term' : 'month'}
+                    {apartment.priceUnit === 'bed' ? '/bed per month' : `/${apartment.priceUnit === 'term' ? 'term' : 'month'}`}
                   </span>
                   {apartment.depositAmount ? (
                     <span className="mt-1 block text-sm font-medium text-brand-muted">
@@ -211,12 +213,20 @@ export default function ApartmentDetailPage() {
               </h1>
               <div className="mt-3 flex flex-wrap gap-2 text-sm">
                 {[
-                  `${apartment.bedrooms} ${apartment.bedrooms === 1 ? 'bedroom' : 'bedrooms'}`,
-                  `${apartment.bathrooms} ${apartment.bathrooms === 1 ? 'bathroom' : 'bathrooms'}`,
-                  `Floor ${apartment.floor}`,
-                  apartment.furnishedStatus.replace('_', ' '),
+                  apartment.bedrooms
+                    ? `${apartment.bedrooms} ${apartment.bedrooms === 1 ? 'bedroom' : 'bedrooms'}`
+                    : '',
+                  apartment.bathrooms
+                    ? `${apartment.bathrooms} ${apartment.bathrooms === 1 ? 'bathroom' : 'bathrooms'}`
+                    : '',
+                  apartment.floor !== null && apartment.floor !== undefined
+                    ? `Floor ${apartment.floor}`
+                    : (apartment.floorNote ?? ''),
+                  apartment.furnishedStatus ? apartment.furnishedStatus.replace('_', ' ') : '',
                   apartment.rentalType.replace('_', ' '),
-                ].map((t) => (
+                ]
+                  .filter(Boolean)
+                  .map((t) => (
                   <span
                     key={t}
                     className="rounded-full bg-brand-primary-soft px-3 py-1 font-medium capitalize text-brand-primary"
@@ -319,6 +329,27 @@ export default function ApartmentDetailPage() {
                 <p className="text-sm text-brand-muted">{apartment.buildingId.streetAddress}</p>
               </div>
             </div>
+            {apartment.nearbyPlaces && apartment.nearbyPlaces.length > 0 ? (
+              <section className="rounded-2xl border border-brand-border bg-white p-5 shadow-sm">
+                <h2 className="font-bold text-brand-primary">Nearby places</h2>
+                <ul className="mt-3 divide-y divide-brand-border/60">
+                  {apartment.nearbyPlaces.map((p) => (
+                    <li key={p.name} className="flex items-start justify-between gap-3 py-2 text-sm">
+                      <span className="text-brand-ink">
+                        {p.name}
+                        {p.category ? (
+                          <span className="text-brand-muted"> &middot; {p.category}</span>
+                        ) : null}
+                      </span>
+                      <span className="shrink-0 font-semibold text-brand-primary">{p.distance}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-xs text-brand-muted">
+                  Distances are approximate, in a straight line from the map pin.
+                </p>
+              </section>
+            ) : null}
             <AreaInfo buildingId={apartment.buildingId._id} />
           </div>
         </div>

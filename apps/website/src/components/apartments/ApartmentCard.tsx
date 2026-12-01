@@ -20,12 +20,15 @@ export function ApartmentCard({ apartment }: { apartment: ApartmentListItem }) {
         .map((l) => ({ name: l.name, m: distanceMeters(here, l) }))
         .sort((a, b) => a.m - b.m)[0]
     : undefined;
+  // Only show what the listing actually states; missing values are hidden, never guessed.
   const specs = [
-    `${apartment.bedrooms} bed`,
-    `${apartment.bathrooms} bath`,
-    `Floor ${apartment.floor}`,
-    FURNISHED_LABEL[apartment.furnishedStatus],
-  ];
+    apartment.bedrooms ? `${apartment.bedrooms} bed` : '',
+    apartment.bathrooms ? `${apartment.bathrooms} bath` : '',
+    apartment.floor !== null && apartment.floor !== undefined
+      ? `Floor ${apartment.floor}`
+      : apartment.floorNote ?? '',
+    apartment.furnishedStatus ? FURNISHED_LABEL[apartment.furnishedStatus] : '',
+  ].filter(Boolean);
   return (
     <Link
       href={`/apartments/${apartment._id}`}
@@ -55,7 +58,7 @@ export function ApartmentCard({ apartment }: { apartment: ApartmentListItem }) {
       <div className="flex flex-1 flex-col gap-1.5 p-5">
         <p className="text-xl font-extrabold text-brand-primary">
           EGP {apartment.rentalPrice.toLocaleString()}
-          <span className="text-sm font-normal text-brand-muted"> /{apartment.priceUnit === 'term' ? 'term' : 'month'}</span>
+          <span className="text-sm font-normal text-brand-muted"> {apartment.priceUnit === 'bed' ? '/bed per month' : `/${apartment.priceUnit === 'term' ? 'term' : 'month'}`}</span>
         </p>
         <h3 className="line-clamp-1 font-bold text-brand-ink">{apartment.title}</h3>
         <p className="line-clamp-1 text-sm text-brand-muted">
@@ -66,7 +69,7 @@ export function ApartmentCard({ apartment }: { apartment: ApartmentListItem }) {
             {formatDistance(nearest.m)} from {nearest.name}
           </p>
         ) : null}
-        <div className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-brand-border/60 pt-3 text-xs text-brand-muted">
+        <div className="mt-auto flex min-h-[2.25rem] flex-wrap items-center gap-x-2 gap-y-1 border-t border-brand-border/60 pt-3 text-xs text-brand-muted">
           {specs.map((s, i) => (
             <span key={s} className="flex items-center gap-2">
               {i > 0 ? <span aria-hidden className="h-1 w-1 rounded-full bg-brand-border" /> : null}

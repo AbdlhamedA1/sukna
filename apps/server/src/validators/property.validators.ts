@@ -64,13 +64,24 @@ export const createApartmentSchema = z
     title: z.string().trim().min(5).max(150),
     description: z.string().min(20).max(3000),
     rentalPrice: z.number().min(100).max(500000),
-    priceUnit: z.enum(['month', 'term']).default('month'),
+    priceUnit: z.enum(['month', 'term', 'bed']).default('month'),
     depositAmount: z.number().min(0).max(500000).optional(),
     rentalType: z.enum(['entire', 'shared', 'private_room']).default('entire'),
-    bedrooms: z.number().int().min(1).max(15),
-    bathrooms: z.number().int().min(1).max(10),
-    floor: z.number().int().min(-2).max(50),
-    furnishedStatus: z.enum(['furnished', 'semi_furnished', 'unfurnished']).default('unfurnished'),
+    bedrooms: z.number().int().min(1).max(15).nullable().default(null),
+    bathrooms: z.number().int().min(1).max(10).nullable().default(null),
+    floor: z.number().int().min(-2).max(50).nullable().default(null),
+    floorNote: z.string().trim().max(100).default(''),
+    furnishedStatus: z.enum(['furnished', 'semi_furnished', 'unfurnished']).nullable().default(null),
+    nearbyPlaces: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1).max(150),
+          category: z.string().trim().max(50).default(''),
+          distance: z.string().trim().max(50).default(''),
+        }),
+      )
+      .max(20)
+      .default([]),
     images: z.array(z.string().url()).min(1).max(30),
     imagePublicIds: z.array(z.string()).min(1).max(30),
     ownerName: z.string().trim().min(2).max(100),
