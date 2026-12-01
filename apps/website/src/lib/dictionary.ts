@@ -31,7 +31,7 @@ export const EN = {
 
   'home.bestLabel': 'Our pick',
   'home.best': 'The best',
-  'home.bestSub': 'Newly registered homes and listings promoted by their owners.',
+  'home.bestSub': 'Homes promoted by their owners with our top packages.',
   'home.justAdded': 'Just added',
   'home.latest': 'Latest homes',
   'home.browseAll': 'Browse all homes',
@@ -299,7 +299,7 @@ export const AR: Record<Key, string> = {
 
   'home.bestLabel': 'اختيارنا',
   'home.best': 'الأفضل',
-  'home.bestSub': 'شقق مسجّلة حديثًا وإعلانات مميّزة من أصحابها.',
+  'home.bestSub': 'شقق أصحابها حجزوا باقاتنا الأعلى.',
   'home.justAdded': 'أُضيف حديثًا',
   'home.latest': 'أحدث الشقق',
   'home.browseAll': 'تصفّح كل الشقق',

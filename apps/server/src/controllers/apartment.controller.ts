@@ -135,12 +135,14 @@ export async function listApartments(req: Request, res: Response, next: NextFunc
   }
 }
 
-/** A listing counts as "just registered" for this many days. */
-const BEST_NEW_DAYS = 7;
-/** Owners on this package price or above are always in the best section. */
+/** Listings on the Silver package (250 EGP) or above are shown in the best section. */
 const BEST_MIN_PACKAGE_PRICE = 250;
 
-/** GET /apartments/best - newly registered listings plus listings with an active 250+ package. */
+/**
+ * GET /apartments/best - only listings that booked a package at 250+ (Silver, Gold, Diamond):
+ * either an active ad order, or the package chosen on the apartment itself while it is unexpired.
+ * New listings are NOT included. Empty while nobody has booked one (the site hides the section).
+ */
 export async function bestApartments(_req: Request, res: Response, next: NextFunction) {
   try {
     const now = new Date();
@@ -150,20 +152,19 @@ export async function bestApartments(_req: Request, res: Response, next: NextFun
       'packageSnapshot.price': { $gte: BEST_MIN_PACKAGE_PRICE },
       $or: [{ endDate: null }, { endDate: { $gt: now } }],
     }).distinct('apartmentId');
-    const since = new Date(now.getTime() - BEST_NEW_DAYS * 24 * 60 * 60 * 1000);
+    const bigPackages = await AdvertisingPackage.find({ price: { $gte: BEST_MIN_PACKAGE_PRICE } }).distinct('_id');
     const items = await Apartment.find({
       ...PUBLIC_LISTING,
-      $or: [{ createdAt: { $gte: since } }, { _id: { $in: paid } }],
+      $or: [{ _id: { $in: paid } }, { packageId: { $in: bigPackages } }],
     })
       .select(PUBLIC_PROJECTION)
       .populate('buildingId', 'name nameAr streetAddress streetAddressAr googleMapsUrl governorateId cityId areaId location')
       .sort({ createdAt: -1 })
       .limit(6);
-    const paidSet = new Set(paid.map(String));
-    const apartments = items
-      .map((i) => ({ ...i.toObject(), isFeatured: paidSet.has(String(i._id)) }))
-      .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
-    res.status(200).json({ success: true, data: { apartments } });
+    res.status(200).json({
+      success: true,
+      data: { apartments: items.map((i) => ({ ...i.toObject(), isFeatured: true })) },
+    });
   } catch (err) {
     next(err);
   }
