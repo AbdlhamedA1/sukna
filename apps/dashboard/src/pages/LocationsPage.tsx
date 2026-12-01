@@ -71,7 +71,7 @@ export function LocationsPage() {
     if (!watchType || !PARENT_TYPE[watchType]) return [];
     return locations
       .filter((l) => l.type === PARENT_TYPE[watchType] && l.isActive)
-      .map((l) => ({ value: l._id, label: l.nameEn }));
+      .map((l) => ({ value: l._id, label: lang === 'ar' ? l.nameAr || l.nameEn : l.nameEn }));
   }, [locations, watchType]);
 
   async function handleCreate(values: {
@@ -105,7 +105,7 @@ export function LocationsPage() {
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">{t('Locations')}</h1>
           <p className="text-sm text-brand-muted">
-            Manage the governorate, city, and area hierarchy shown in public search filters.
+            {t('Manage the governorate, city, and area hierarchy shown in public search filters.')}
           </p>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>

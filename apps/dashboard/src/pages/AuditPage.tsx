@@ -44,7 +44,7 @@ export function AuditPage() {
           { title: t('When'), dataIndex: 'createdAt', render: (d: string) => dt(d) },
           { title: t('Actor'), render: (_, l: AuditItem) => (l.actorId && typeof l.actorId === 'object' ? (l.actorId.fullName || l.actorId.email) : label(l.actorRole)) },
           { title: t('Action'), dataIndex: 'action', render: (a: string) => label(a) },
-          { title: t('Target'), dataIndex: 'targetEntity' },
+          { title: t('Target'), dataIndex: 'targetEntity', render: (x: string) => label(x) },
           { title: 'IP', dataIndex: 'ipAddress' },
         ]}
       />

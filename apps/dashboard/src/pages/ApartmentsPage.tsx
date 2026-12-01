@@ -197,7 +197,7 @@ export function ApartmentsPage() {
           <span className="text-brand-muted">{t('No package')}</span>
         ) : (
           <div>
-            <div className="font-semibold">{a.packageId.nameEn} / {a.packageId.nameAr}</div>
+            <div className="font-semibold">{lang === 'ar' ? a.packageId.nameAr || a.packageId.nameEn : a.packageId.nameEn}</div>
             <div className={`text-xs ${a.isExpired ? 'text-red-600' : 'text-brand-muted'}`}>
               {a.expiresAt
                 ? `${a.isExpired ? t('Expired') : t('Ends')} ${df.date(a.expiresAt)}`
@@ -226,7 +226,7 @@ export function ApartmentsPage() {
         <div className="flex flex-wrap gap-2">
           {a.packageId && (
             <Popconfirm
-              title={`Renew with ${a.packageId.nameEn}? The period restarts now and the listing is published.`}
+              title={`${t('Renew with')} ${lang === 'ar' ? a.packageId.nameAr || a.packageId.nameEn : a.packageId.nameEn}? ${t('The period restarts now and the listing is published.')}`}
               onConfirm={() =>
                 renewApartment({ id: a._id })
                   .unwrap()

@@ -20,9 +20,11 @@ import {
 } from '../services/buildingsApi';
 import { useGetAdminLocationsQuery } from '../services/locationsApi';
 import { useT } from '../lib/i18n';
+import { usePrefs } from '../components/AppProviders';
 
 export function BuildingsPage() {
   const t = useT();
+  const { lang } = usePrefs();
   const { message } = AntApp.useApp();
   const { data: buildings = [], isLoading } = useGetAdminBuildingsQuery();
   const { data: locations = [] } = useGetAdminLocationsQuery();
@@ -87,7 +89,10 @@ export function BuildingsPage() {
       title: t('Location'),
       key: 'location',
       render: (_: unknown, b: BuildingItem) =>
-        [b.areaId?.nameEn, b.cityId?.nameEn, b.governorateId?.nameEn].filter(Boolean).join(', '),
+        [b.areaId, b.cityId, b.governorateId]
+          .map((x) => (x ? (lang === 'ar' ? x.nameAr || x.nameEn : x.nameEn) : null))
+          .filter(Boolean)
+          .join(', '),
     },
     {
       title: t('Status'),
@@ -176,14 +181,14 @@ export function BuildingsPage() {
           </Form.Item>
           <Form.Item name="governorateId" label={t('Governorate')} rules={[{ required: true }]}>
             <Select
-              options={govs.map((g) => ({ value: g._id, label: g.nameEn }))}
+              options={govs.map((g) => ({ value: g._id, label: lang === 'ar' ? g.nameAr || g.nameEn : g.nameEn }))}
               onChange={() => form.setFieldsValue({ cityId: undefined, areaId: undefined })}
               placeholder={t('Select governorate')}
             />
           </Form.Item>
           <Form.Item name="cityId" label={t('City')} rules={[{ required: true }]}>
             <Select
-              options={cities.map((c) => ({ value: c._id, label: c.nameEn }))}
+              options={cities.map((c) => ({ value: c._id, label: lang === 'ar' ? c.nameAr || c.nameEn : c.nameEn }))}
               onChange={() => form.setFieldsValue({ areaId: undefined })}
               placeholder={t('Select city')}
               disabled={!watchGov}
@@ -191,7 +196,7 @@ export function BuildingsPage() {
           </Form.Item>
           <Form.Item name="areaId" label={t('Area')} rules={[{ required: true }]}>
             <Select
-              options={areas.map((a) => ({ value: a._id, label: a.nameEn }))}
+              options={areas.map((a) => ({ value: a._id, label: lang === 'ar' ? a.nameAr || a.nameEn : a.nameEn }))}
               placeholder={t('Select area')}
               disabled={!watchCity}
             />
