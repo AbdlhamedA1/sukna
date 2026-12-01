@@ -8,7 +8,7 @@ export interface IPackageSnapshot {
   nameAr: string;
   nameEn: string;
   price: number;
-  durationDays: number;
+  durationDays?: number;
   benefits: string[];
 }
 
@@ -32,7 +32,7 @@ const packageSnapshotSchema = new Schema<IPackageSnapshot>(
     nameAr: { type: String, required: true },
     nameEn: { type: String, required: true },
     price: { type: Number, required: true, min: 0 },
-    durationDays: { type: Number, required: true, min: 1 },
+    durationDays: { type: Number, min: 1 },
     benefits: { type: [String], required: true, default: [] },
   },
   { _id: false },

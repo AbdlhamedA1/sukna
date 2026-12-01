@@ -92,11 +92,14 @@ export function PackagesPage() {
             <Form.Item name="price" label="Price (EGP)" rules={[{ required: true }]}>
               <InputNumber min={0} className="!w-full" />
             </Form.Item>
-            <Form.Item name="durationDays" label="Duration (days)" rules={[{ required: true }]}>
+            <Form.Item name="durationDays" label="Duration (days, optional)">
               <InputNumber min={1} max={365} precision={0} className="!w-full" />
             </Form.Item>
           </div>
           <Form.Item name="benefits" label="Benefits (type and press Enter)">
+            <Select mode="tags" open={false} tokenSeparators={[',']} />
+          </Form.Item>
+          <Form.Item name="benefitsAr" label="Benefits in Arabic (type and press Enter)">
             <Select mode="tags" open={false} tokenSeparators={[',']} />
           </Form.Item>
           <div className="flex gap-6">

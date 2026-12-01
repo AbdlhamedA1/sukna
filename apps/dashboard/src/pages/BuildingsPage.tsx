@@ -46,6 +46,8 @@ export function BuildingsPage() {
     try {
       await createBuilding({
         name: values.name,
+        nameAr: values.nameAr ?? '',
+        streetAddressAr: values.streetAddressAr ?? '',
         description: values.description ?? '',
         mainImage: values.mainImage,
         mainImagePublicId: values.mainImagePublicId || 'manual',
@@ -157,6 +159,9 @@ export function BuildingsPage() {
           <Form.Item name="name" label="Name" rules={[{ required: true, min: 3 }]}>
             <Input placeholder="Al-Safa Tower 3" />
           </Form.Item>
+          <Form.Item name="nameAr" label="Name in Arabic (optional)">
+            <Input dir="rtl" />
+          </Form.Item>
           <Form.Item name="description" label="Description">
             <Input.TextArea rows={2} maxLength={1000} />
           </Form.Item>
@@ -195,6 +200,9 @@ export function BuildingsPage() {
             rules={[{ required: true, min: 5 }]}
           >
             <Input />
+          </Form.Item>
+          <Form.Item name="streetAddressAr" label="Street address in Arabic (optional)">
+            <Input dir="rtl" />
           </Form.Item>
           <Form.Item
             name="googleMapsUrl"

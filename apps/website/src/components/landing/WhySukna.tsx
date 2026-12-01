@@ -1,19 +1,19 @@
+'use client';
+
+import { useI18n } from '../../lib/i18n';
 import { Reveal } from './Reveal';
 
-const POINTS = [
-  { title: 'Every building is verified', body: 'Our team reviews each building before it goes live, so what you see is what you get.', wide: true },
-  { title: 'Built for Upper Egypt', body: 'Qena, Sohag and Minya, down to the area.' },
-  { title: 'Clear prices', body: 'Monthly rent, floor and furnishing shown up front.' },
-  { title: 'Students and families', body: 'Entire places, shared flats and private rooms, filtered the way you actually search.', wide: true },
-];
+const WIDE = [true, false, false, true];
 
 export function WhySukna() {
+  const { t } = useI18n();
+  const POINTS = ([1, 2, 3, 4] as const).map((i) => ({ title: t(`why.${i}t`), body: t(`why.${i}d`), wide: WIDE[i - 1] }));
   return (
     <section id="why" className="bg-white py-16 sm:py-24">
       <div className="mx-auto w-full max-w-container px-4 sm:px-8">
         <Reveal className="max-w-2xl">
-          <p className="text-sm font-bold uppercase tracking-widest text-brand-teal">Why SUKNA</p>
-          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-brand-primary sm:text-4xl">Housing search, made calm</h2>
+          <p className="text-sm font-bold uppercase tracking-widest text-brand-teal">{t('why.label')}</p>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-brand-primary sm:text-4xl">{t('why.title')}</h2>
         </Reveal>
         <div className="mt-10 grid gap-5 md:grid-cols-3">
           {POINTS.map((p, i) => (

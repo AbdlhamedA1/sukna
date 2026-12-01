@@ -1,18 +1,15 @@
+'use client';
+
 import Link from 'next/link';
 
 import type { ApartmentListItem } from '../../types/apartments';
 
-import { distanceMeters, formatDistance, useLandmarks } from '../../lib/geo';
+import { distanceMeters, useLandmarks } from '../../lib/geo';
+import { useI18n } from '../../lib/i18n';
 import { FavoriteButton } from './FavoriteButton';
 
-const RENTAL_LABEL = { entire: 'Entire place', shared: 'Shared', private_room: 'Private room' };
-const FURNISHED_LABEL = {
-  furnished: 'Furnished',
-  semi_furnished: 'Semi-furnished',
-  unfurnished: 'Unfurnished',
-};
-
 export function ApartmentCard({ apartment }: { apartment: ApartmentListItem }) {
+  const { t, num, dist, pick, lang } = useI18n();
   const landmarks = useLandmarks();
   const here = apartment.buildingId.location;
   const nearest = here
@@ -20,14 +17,17 @@ export function ApartmentCard({ apartment }: { apartment: ApartmentListItem }) {
         .map((l) => ({ name: l.name, m: distanceMeters(here, l) }))
         .sort((a, b) => a.m - b.m)[0]
     : undefined;
+  const title = pick(apartment.title, apartment.titleAr);
+  const buildingName = pick(apartment.buildingId.name, apartment.buildingId.nameAr);
+  const street = pick(apartment.buildingId.streetAddress, apartment.buildingId.streetAddressAr);
   // Only show what the listing actually states; missing values are hidden, never guessed.
   const specs = [
-    apartment.bedrooms ? `${apartment.bedrooms} bed` : '',
-    apartment.bathrooms ? `${apartment.bathrooms} bath` : '',
+    apartment.bedrooms ? t('card.bed', { n: num(apartment.bedrooms) }) : '',
+    apartment.bathrooms ? t('card.bath', { n: num(apartment.bathrooms) }) : '',
     apartment.floor !== null && apartment.floor !== undefined
-      ? `Floor ${apartment.floor}`
+      ? t('card.floor', { n: num(apartment.floor) })
       : apartment.floorNote ?? '',
-    apartment.furnishedStatus ? FURNISHED_LABEL[apartment.furnishedStatus] : '',
+    apartment.furnishedStatus ? t(`fs.${apartment.furnishedStatus}`) : '',
   ].filter(Boolean);
   return (
     <Link
@@ -38,35 +38,35 @@ export function ApartmentCard({ apartment }: { apartment: ApartmentListItem }) {
         {/* Plain img keeps the template dependency-free; images are admin-curated Cloudinary URLs. */}
         <img
           src={apartment.images[0]}
-          alt={apartment.title}
+          alt={title}
           className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
           loading="lazy"
           decoding="async"
           width={400}
           height={300}
         />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-primary backdrop-blur-sm">
-          {RENTAL_LABEL[apartment.rentalType]}
+        <span className="absolute start-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-primary backdrop-blur-sm">
+          {t(`rt.${apartment.rentalType}`)}
         </span>
-        <FavoriteButton apartmentId={apartment._id} className="absolute right-3 top-3" />
+        <FavoriteButton apartmentId={apartment._id} className="absolute end-3 top-3" />
         {apartment.isFeatured ? (
-          <span className="absolute bottom-3 left-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-brand-primary shadow-sm">
-            Featured
+          <span className="absolute bottom-3 start-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-brand-primary shadow-sm">
+            {t('card.featured')}
           </span>
         ) : null}
       </div>
       <div className="flex flex-1 flex-col gap-1.5 p-5">
         <p className="text-xl font-extrabold text-brand-primary">
-          EGP {apartment.rentalPrice.toLocaleString()}
-          <span className="text-sm font-normal text-brand-muted"> {apartment.priceUnit === 'bed' ? '/bed per month' : `/${apartment.priceUnit === 'term' ? 'term' : 'month'}`}</span>
+          {lang === 'ar' ? `${num(apartment.rentalPrice)} ${t('cur')}` : `${t('cur')} ${num(apartment.rentalPrice)}`}
+          <span className="text-sm font-normal text-brand-muted"> {apartment.priceUnit === 'bed' ? t('card.perBed') : apartment.priceUnit === 'term' ? t('card.perTerm') : t('card.perMonth')}</span>
         </p>
-        <h3 className="line-clamp-1 font-bold text-brand-ink">{apartment.title}</h3>
+        <h3 className="line-clamp-1 font-bold text-brand-ink">{title}</h3>
         <p className="line-clamp-1 text-sm text-brand-muted">
-          {apartment.buildingId.name} &middot; {apartment.buildingId.streetAddress}
+          {buildingName} &middot; {street}
         </p>
         {nearest && nearest.m <= 8000 ? (
           <p className="mt-0.5 w-fit rounded-full bg-brand-primary-soft px-2.5 py-1 text-xs font-semibold text-brand-primary">
-            {formatDistance(nearest.m)} from {nearest.name}
+            {t('card.from', { d: dist(nearest.m), name: nearest.name })}
           </p>
         ) : null}
         <div className="mt-auto flex min-h-[2.25rem] flex-wrap items-center gap-x-2 gap-y-1 border-t border-brand-border/60 pt-3 text-xs text-brand-muted">

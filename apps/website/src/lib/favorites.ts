@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { apiFetch } from './api';
+import { showToast } from './toast';
 
 let cache: Set<string> | null = null; // shared per page load
 const listeners = new Set<(s: Set<string>) => void>();
@@ -43,6 +44,7 @@ export function useFavorites() {
     publish(next); // optimistic
     try {
       await apiFetch(`/favorites/${apartmentId}`, { method: had ? 'DELETE' : 'POST' });
+      showToast(had ? 'fav.removed' : 'fav.added'); // confirmation for the visitor
     } catch {
       const undo = new Set(cache ?? []);
       if (had) undo.add(apartmentId);

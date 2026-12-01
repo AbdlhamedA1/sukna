@@ -6,25 +6,28 @@ import type { Config } from 'tailwindcss';
  * `font-arabic` utility and logical CSS properties throughout.
  */
 const config: Config = {
+  darkMode: 'class',
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
+        // Theme tokens live in globals.css (:root and .dark) as RGB triples so opacity modifiers still work.
         brand: {
-          primary: '#0B2540',
-          'primary-hover': '#143560',
-          'primary-soft': '#E6EEF3',
-          teal: '#3C8F86',
-          'teal-soft': '#E4F2F0',
-          accent: '#2A7A71',
-          'accent-hover': '#236B63',
-          'accent-soft': '#E4F2F0',
-          canvas: '#F6F8FA',
-          surface: '#FFFFFF',
-          charcoal: '#252B28',
-          muted: '#5A6460',
-          light: '#8C9691',
-          border: '#E3E8EE',
+          'primary': 'rgb(var(--c-primary) / <alpha-value>)',
+          'primary-hover': 'rgb(var(--c-primary-hover) / <alpha-value>)',
+          'primary-soft': 'rgb(var(--c-primary-soft) / <alpha-value>)',
+          'teal': 'rgb(var(--c-teal) / <alpha-value>)',
+          'teal-soft': 'rgb(var(--c-teal-soft) / <alpha-value>)',
+          'accent': 'rgb(var(--c-accent) / <alpha-value>)',
+          'accent-hover': 'rgb(var(--c-accent-hover) / <alpha-value>)',
+          'accent-soft': 'rgb(var(--c-accent-soft) / <alpha-value>)',
+          'canvas': 'rgb(var(--c-canvas) / <alpha-value>)',
+          'surface': 'rgb(var(--c-surface) / <alpha-value>)',
+          'charcoal': 'rgb(var(--c-charcoal) / <alpha-value>)',
+          'ink': 'rgb(var(--c-ink) / <alpha-value>)',
+          'muted': 'rgb(var(--c-muted) / <alpha-value>)',
+          'light': 'rgb(var(--c-light) / <alpha-value>)',
+          'border': 'rgb(var(--c-border) / <alpha-value>)',
         },
         success: '#226E43',
         'success-soft': '#EBF5EE',

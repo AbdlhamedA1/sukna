@@ -7,12 +7,15 @@ import { useEffect, useState } from 'react';
 import { AreaInfo } from '../../../components/apartments/AreaInfo';
 import { FavoriteButton } from '../../../components/apartments/FavoriteButton';
 import { apiFetch } from '../../../lib/api';
+import { useI18n } from '../../../lib/i18n';
 import { useSession } from '../../../lib/session';
 
 interface ApartmentDetail {
   _id: string;
   title: string;
+  titleAr?: string;
   description: string;
+  descriptionAr?: string;
   rentalPrice: number;
   priceUnit?: 'month' | 'term' | 'bed';
   depositAmount?: number;
@@ -28,7 +31,9 @@ interface ApartmentDetail {
   buildingId: {
     _id: string;
     name: string;
+    nameAr?: string;
     streetAddress: string;
+    streetAddressAr?: string;
     googleMapsUrl: string;
     location?: { lat: number; lng: number };
   };
@@ -51,6 +56,7 @@ function mapEmbedQuery(url: string, fallback: string): string {
 export default function ApartmentDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const { t, num, pick, lang } = useI18n();
   const [apartment, setApartment] = useState<ApartmentDetail | null>(null);
   const [activeImage, setActiveImage] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -85,9 +91,13 @@ export default function ApartmentDetailPage() {
       const res = await apiFetch<{ data: ContactInfo }>(`/apartments/${params.id}/contact`);
       setContact(res.data);
     } catch {
-      setContactError('Log in to see the landlord contact.');
+      setContactError(t('det.loginToSee'));
     }
   }
+
+  const title = apartment ? pick(apartment.title, apartment.titleAr) : '';
+  const bName = apartment ? pick(apartment.buildingId.name, apartment.buildingId.nameAr) : '';
+  const bStreet = apartment ? pick(apartment.buildingId.streetAddress, apartment.buildingId.streetAddressAr) : '';
 
   if (loading) {
     return (
@@ -99,13 +109,13 @@ export default function ApartmentDetailPage() {
   if (!apartment) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-3 px-4 text-center">
-        <p className="font-semibold text-brand-ink">This listing is no longer available.</p>
+        <p className="font-semibold text-brand-ink">{t('det.gone')}</p>
         <button
           type="button"
           onClick={() => router.push('/apartments')}
           className="font-semibold text-brand-accent hover:underline"
         >
-          Back to all homes
+          {t('det.backAll')}
         </button>
       </main>
     );
@@ -119,7 +129,7 @@ export default function ApartmentDetailPage() {
           onClick={() => router.push('/apartments')}
           className="mb-4 text-sm font-semibold text-brand-primary hover:underline"
         >
-          &larr; All homes
+          <span className="inline-block rtl:rotate-180">&larr;</span> {t('det.back')}
         </button>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:items-start">
@@ -128,12 +138,12 @@ export default function ApartmentDetailPage() {
             <button
               type="button"
               onClick={() => setPreviewOpen(true)}
-              aria-label="Open image full screen"
+              aria-label={t('det.openImage')}
               className="group block w-full cursor-pointer overflow-hidden"
             >
               <img
                 src={apartment.images[activeImage]}
-                alt={apartment.title}
+                alt={title}
                 fetchPriority="high"
                 decoding="async"
                 className="aspect-[4/3] w-full object-cover transition duration-300 group-hover:scale-[1.03] group-hover:brightness-95"
@@ -149,7 +159,7 @@ export default function ApartmentDetailPage() {
                 }}
               >
                 {apartment.images.map((src, i) => (
-                  <Image key={src + i} src={src} alt={apartment.title} />
+                  <Image key={src + i} src={src} alt={title} />
                 ))}
               </Image.PreviewGroup>
             </div>
@@ -182,25 +192,25 @@ export default function ApartmentDetailPage() {
             <section className="rounded-2xl border border-brand-border bg-white p-5 shadow-sm sm:p-6">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-2xl font-bold text-brand-accent">
-                  EGP {apartment.rentalPrice.toLocaleString()}
+                  {lang === 'ar' ? `${num(apartment.rentalPrice)} ${t('cur')}` : `${t('cur')} ${num(apartment.rentalPrice)}`}
                   <span className="text-base font-normal text-brand-muted">
                     {' '}
-                    {apartment.priceUnit === 'bed' ? '/bed per month' : `/${apartment.priceUnit === 'term' ? 'term' : 'month'}`}
+                    {apartment.priceUnit === 'bed' ? t('card.perBed') : apartment.priceUnit === 'term' ? t('card.perTerm') : t('card.perMonth')}
                   </span>
                   {apartment.depositAmount ? (
                     <span className="mt-1 block text-sm font-medium text-brand-muted">
-                      + EGP {apartment.depositAmount.toLocaleString()} deposit
+                      {t('det.deposit', { n: num(apartment.depositAmount) })}
                     </span>
                   ) : null}
                 </p>
                 <div className="flex items-center gap-2">
                   <a
-                    href={`https://wa.me/?text=${encodeURIComponent(`${apartment.title} on SUKNA: ${typeof window !== 'undefined' ? window.location.href : ''}`)}`}
+                    href={`https://wa.me/?text=${encodeURIComponent(`${t('det.shareText', { title, url: typeof window !== 'undefined' ? window.location.href : '' })}`)}`}
                     target="_blank"
                     rel="noreferrer"
                     className="flex h-10 cursor-pointer items-center rounded-full border border-brand-border px-4 text-sm font-semibold text-brand-primary transition hover:bg-brand-primary-soft"
                   >
-                    Share
+                    {t('det.share')}
                   </a>
                   <FavoriteButton
                     apartmentId={apartment._id}
@@ -209,48 +219,48 @@ export default function ApartmentDetailPage() {
                 </div>
               </div>
               <h1 className="mt-1 text-xl font-bold text-brand-primary sm:text-2xl">
-                {apartment.title}
+                {title}
               </h1>
               <div className="mt-3 flex flex-wrap gap-2 text-sm">
                 {[
                   apartment.bedrooms
-                    ? `${apartment.bedrooms} ${apartment.bedrooms === 1 ? 'bedroom' : 'bedrooms'}`
+                    ? t(apartment.bedrooms === 1 ? 'det.bedroomOne' : 'det.bedroomMany', { n: num(apartment.bedrooms) })
                     : '',
                   apartment.bathrooms
-                    ? `${apartment.bathrooms} ${apartment.bathrooms === 1 ? 'bathroom' : 'bathrooms'}`
+                    ? t(apartment.bathrooms === 1 ? 'det.bathOne' : 'det.bathMany', { n: num(apartment.bathrooms) })
                     : '',
                   apartment.floor !== null && apartment.floor !== undefined
-                    ? `Floor ${apartment.floor}`
+                    ? t('card.floor', { n: num(apartment.floor) })
                     : (apartment.floorNote ?? ''),
-                  apartment.furnishedStatus ? apartment.furnishedStatus.replace('_', ' ') : '',
-                  apartment.rentalType.replace('_', ' '),
+                  apartment.furnishedStatus ? t(`fs.${apartment.furnishedStatus}`) : '',
+                  t(`rt.${apartment.rentalType}`),
                 ]
                   .filter(Boolean)
-                  .map((t) => (
+                  .map((chip) => (
                   <span
-                    key={t}
+                    key={chip}
                     className="rounded-full bg-brand-primary-soft px-3 py-1 font-medium capitalize text-brand-primary"
                   >
-                    {t}
+                    {chip}
                   </span>
                 ))}
               </div>
               <p className="mt-5 whitespace-pre-line leading-relaxed text-brand-ink">
-                {apartment.description}
+                {pick(apartment.description, apartment.descriptionAr)}
               </p>
             </section>
 
             <div className="overflow-hidden rounded-2xl border border-brand-border bg-white shadow-sm">
               <div className="p-5 pb-3">
-                <h2 className="font-bold text-brand-primary">Location</h2>
-                <p className="text-sm text-brand-muted">{apartment.buildingId.streetAddress}</p>
+                <h2 className="font-bold text-brand-primary">{t('det.location')}</h2>
+                <p className="text-sm text-brand-muted">{bStreet}</p>
               </div>
               <iframe
-                title={`Map of ${apartment.title}`}
+                title={t('det.mapTitle', { title })}
                 loading="eager"
                 referrerPolicy="no-referrer-when-downgrade"
                 src={`https://maps.google.com/maps?q=${encodeURIComponent(apartment.buildingId.location ? `${apartment.buildingId.location.lat},${apartment.buildingId.location.lng}` : mapEmbedQuery(apartment.buildingId.googleMapsUrl, `${apartment.buildingId.name} ${apartment.buildingId.streetAddress}`))}&z=16&output=embed`}
-                className="h-64 w-full border-0 sm:h-72"
+                className="map-embed h-64 w-full border-0 sm:h-72"
               />
               <a
                 href={apartment.buildingId.googleMapsUrl}
@@ -258,12 +268,12 @@ export default function ApartmentDetailPage() {
                 rel="noreferrer"
                 className="flex h-12 cursor-pointer items-center justify-center bg-brand-primary font-semibold text-white transition hover:opacity-90"
               >
-                Open in Google Maps
+                {t('det.openMaps')}
               </a>
             </div>
 
             <div className="rounded-2xl border border-brand-border bg-white p-5 shadow-sm">
-              <h2 className="font-bold text-brand-primary">Landlord contact</h2>
+              <h2 className="font-bold text-brand-primary">{t('det.contact')}</h2>
               {contact ? (
                 <div className="mt-3 flex flex-col gap-2">
                   <p className="text-brand-ink">{contact.ownerName}</p>
@@ -276,15 +286,13 @@ export default function ApartmentDetailPage() {
                     rel="noreferrer"
                     className="mt-1 flex h-12 items-center justify-center rounded-lg bg-[#25D366] font-semibold text-white transition hover:opacity-90"
                   >
-                    Chat on WhatsApp
+                    {t('det.chatWa')}
                   </a>
                 </div>
               ) : (
                 <>
                   <p className="mt-1 text-sm text-brand-muted">
-                    {signedIn === false
-                      ? 'Log in to see the landlord contact.'
-                      : 'Reveal the owner name, phone number and WhatsApp.'}
+                    {signedIn === false ? t('det.loginToSee') : t('det.reveal')}
                   </p>
                   <button
                     type="button"
@@ -294,13 +302,13 @@ export default function ApartmentDetailPage() {
                     }}
                     className="mt-3 flex h-12 w-full items-center justify-center rounded-lg bg-brand-accent font-semibold text-white transition hover:bg-brand-accent-hover"
                   >
-                    Show contact
+                    {t('det.showContact')}
                   </button>
                   {showContact && contactError ? (
                     <p className="mt-2 text-sm text-red-600">
                       {contactError}{' '}
                       <a href="/login" className="font-semibold underline">
-                        Log in
+                        {t('det.login')}
                       </a>
                     </p>
                   ) : null}
@@ -313,7 +321,7 @@ export default function ApartmentDetailPage() {
               {buildingImage ? (
                 <img
                   src={buildingImage}
-                  alt={apartment.buildingId.name}
+                  alt={bName}
                   loading="lazy"
                   decoding="async"
                   className="h-24 w-32 shrink-0 rounded-xl object-cover sm:h-28 sm:w-40"
@@ -321,17 +329,17 @@ export default function ApartmentDetailPage() {
               ) : null}
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-widest text-brand-teal">
-                  The building
+                  {t('det.building')}
                 </p>
                 <h2 className="mt-1 truncate text-lg font-bold text-brand-primary">
-                  {apartment.buildingId.name}
+                  {bName}
                 </h2>
-                <p className="text-sm text-brand-muted">{apartment.buildingId.streetAddress}</p>
+                <p className="text-sm text-brand-muted">{bStreet}</p>
               </div>
             </div>
             {apartment.nearbyPlaces && apartment.nearbyPlaces.length > 0 ? (
               <section className="rounded-2xl border border-brand-border bg-white p-5 shadow-sm">
-                <h2 className="font-bold text-brand-primary">Nearby places</h2>
+                <h2 className="font-bold text-brand-primary">{t('det.nearby')}</h2>
                 <ul className="mt-3 divide-y divide-brand-border/60">
                   {apartment.nearbyPlaces.map((p) => (
                     <li key={p.name} className="flex items-start justify-between gap-3 py-2 text-sm">
@@ -346,7 +354,7 @@ export default function ApartmentDetailPage() {
                   ))}
                 </ul>
                 <p className="mt-3 text-xs text-brand-muted">
-                  Distances are approximate, in a straight line from the map pin.
+                  {t('det.nearbyNote')}
                 </p>
               </section>
             ) : null}

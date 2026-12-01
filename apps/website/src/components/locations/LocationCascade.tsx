@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 
 import { apiFetch } from '../../lib/api';
+import { useI18n } from '../../lib/i18n';
 
 export interface LocationNode {
   id: string;
@@ -33,6 +34,7 @@ const selectClass =
  * tiers below it.
  */
 export function LocationCascade({ onChange, className, initial }: LocationCascadeProps) {
+  const { t, pick } = useI18n();
   const [tree, setTree] = useState<LocationNode[]>([]);
   const [governorateId, setGovernorateId] = useState(initial?.governorateId ?? '');
   const [cityId, setCityId] = useState(initial?.cityId ?? '');
@@ -56,7 +58,7 @@ export function LocationCascade({ onChange, className, initial }: LocationCascad
   return (
     <div className={`grid grid-cols-1 gap-3 sm:grid-cols-3 ${className ?? ''}`}>
       <select
-        aria-label="Governorate"
+        aria-label={t('loc.gov')}
         className={selectClass}
         value={governorateId}
         onChange={(e) => {
@@ -66,16 +68,16 @@ export function LocationCascade({ onChange, className, initial }: LocationCascad
           onChange({ governorateId: e.target.value || undefined });
         }}
       >
-        <option value="">Governorate</option>
+        <option value="">{t('loc.gov')}</option>
         {tree.map((g) => (
           <option key={g.id} value={g.id}>
-            {g.nameEn}
+            {pick(g.nameEn, g.nameAr)}
           </option>
         ))}
       </select>
 
       <select
-        aria-label="City"
+        aria-label={t('loc.city')}
         className={selectClass}
         value={cityId}
         disabled={!governorateId}
@@ -85,16 +87,16 @@ export function LocationCascade({ onChange, className, initial }: LocationCascad
           onChange({ governorateId, cityId: e.target.value || undefined });
         }}
       >
-        <option value="">City</option>
+        <option value="">{t('loc.city')}</option>
         {cities.map((c) => (
           <option key={c.id} value={c.id}>
-            {c.nameEn}
+            {pick(c.nameEn, c.nameAr)}
           </option>
         ))}
       </select>
 
       <select
-        aria-label="Area"
+        aria-label={t('loc.area')}
         className={selectClass}
         value={areaId}
         disabled={!cityId || areas.length === 0}
@@ -103,10 +105,10 @@ export function LocationCascade({ onChange, className, initial }: LocationCascad
           onChange({ governorateId, cityId, areaId: e.target.value || undefined });
         }}
       >
-        <option value="">Area</option>
+        <option value="">{t('loc.area')}</option>
         {areas.map((a) => (
           <option key={a.id} value={a.id}>
-            {a.nameEn}
+            {pick(a.nameEn, a.nameAr)}
           </option>
         ))}
       </select>

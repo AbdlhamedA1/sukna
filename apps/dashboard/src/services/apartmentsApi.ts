@@ -31,6 +31,8 @@ export interface CreateApartmentBody {
   buildingId: string;
   title: string;
   description: string;
+  titleAr?: string;
+  descriptionAr?: string;
   rentalPrice: number;
   priceUnit?: 'month' | 'term' | 'bed';
   depositAmount?: number;

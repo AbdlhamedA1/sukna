@@ -8,12 +8,14 @@ import { FormField } from '../../../components/auth/FormField';
 import { OtpInput } from '../../../components/auth/OtpInput';
 import { SubmitButton } from '../../../components/auth/SubmitButton';
 import { apiFetch } from '../../../lib/api';
+import { useI18n } from '../../../lib/i18n';
 import { whatsappLink } from '../../../lib/contact';
 
 type Step = 'code' | 'password';
 
 function ResetPasswordForm() {
   const router = useRouter();
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const email = searchParams.get('email') ?? '';
   const [step, setStep] = useState<Step>('code');
@@ -34,7 +36,7 @@ function ResetPasswordForm() {
       setResetToken(result.data.resetToken);
       setStep('password');
     } catch {
-      setError('That code did not work. Check the code and try again.');
+      setError(t('auth.badResetCode'));
     } finally {
       setLoading(false);
     }
@@ -47,7 +49,7 @@ function ResetPasswordForm() {
     const newPassword = String(form.get('newPassword') ?? '');
     const confirmNewPassword = String(form.get('confirmNewPassword') ?? '');
     if (newPassword !== confirmNewPassword) {
-      setError('Passwords do not match.');
+      setError(t('auth.mismatch'));
       return;
     }
     setLoading(true);
@@ -58,7 +60,7 @@ function ResetPasswordForm() {
       });
       router.push('/login');
     } catch {
-      setError('Could not reset the password. The code may have expired - start over.');
+      setError(t('auth.resetFail'));
     } finally {
       setLoading(false);
     }
@@ -67,22 +69,22 @@ function ResetPasswordForm() {
   if (!email) {
     return (
       <AuthCard
-        title="Reset your password"
-        subtitle="Password reset by email is not available right now."
+        title={t('auth.resetTitle')}
+        subtitle={t('auth.resetUnavailable')}
       >
         <p className="text-sm text-brand-muted">
-          Message us on WhatsApp and we will reset your account for you.
+          {t('auth.resetWaBody')}
         </p>
         <a
-          href={whatsappLink('Hi SUKNA, I need help resetting my password.')}
+          href={whatsappLink(t('auth.resetWa'))}
           target="_blank"
           rel="noreferrer"
           className="mt-4 flex h-11 cursor-pointer items-center justify-center rounded-lg bg-[#25D366] font-semibold text-white transition hover:opacity-90"
         >
-          Message us on WhatsApp
+          {t('auth.waMsg')}
         </a>
         <a href="/login" className="mt-4 inline-block text-sm font-semibold text-brand-primary hover:underline">
-          Back to log in
+          {t('auth.backLogin')}
         </a>
       </AuthCard>
     );
@@ -90,24 +92,24 @@ function ResetPasswordForm() {
 
   if (step === 'password') {
     return (
-      <AuthCard title="Choose a new password" subtitle={`Resetting the password for ${email}.`}>
+      <AuthCard title={t('auth.chooseNew')} subtitle={t('auth.resettingFor', { email })}>
         <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-4" noValidate>
           <FormField
-            label="New password"
+            label={t('auth.newPassword')}
             name="newPassword"
             type="password"
             autoComplete="new-password"
             required
           />
           <FormField
-            label="Confirm new password"
+            label={t('auth.confirmNew')}
             name="confirmNewPassword"
             type="password"
             autoComplete="new-password"
             required
           />
           {error ? <p className="text-sm text-red-600">{error}</p> : null}
-          <SubmitButton loading={loading}>Reset password</SubmitButton>
+          <SubmitButton loading={loading}>{t('auth.resetBtn')}</SubmitButton>
         </form>
       </AuthCard>
     );
@@ -115,22 +117,22 @@ function ResetPasswordForm() {
 
   return (
     <AuthCard
-      title="Enter your reset code"
-      subtitle={`We sent a 6-digit code to ${email || 'your email'}.`}
+      title={t('auth.enterReset')}
+      subtitle={t('auth.sentTo', { email })}
     >
       <form onSubmit={handleCodeSubmit} className="flex flex-col gap-5" noValidate>
         <OtpInput onChange={setCode} disabled={loading} />
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <SubmitButton loading={loading}>Continue</SubmitButton>
+        <SubmitButton loading={loading}>{t('auth.continue')}</SubmitButton>
         <p className="text-sm text-brand-muted">
-          No code? Email reset is not always available.{' '}
+          {t('auth.noCode')}{' '}
           <a
-            href={whatsappLink('Hi SUKNA, I did not get a password reset code.')}
+            href={whatsappLink(t('auth.noCodeWa'))}
             target="_blank"
             rel="noreferrer"
             className="font-semibold text-brand-primary underline"
           >
-            Message us on WhatsApp
+            {t('auth.waMsg')}
           </a>
           .
         </p>

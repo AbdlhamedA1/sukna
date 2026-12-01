@@ -1,7 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { Slider } from 'antd';
+import { useEffect, useState } from 'react';
 
+import { apiFetch } from '../../lib/api';
+
+import { useI18n } from '../../lib/i18n';
 import { LocationCascade, type LocationSelection } from '../locations/LocationCascade';
 
 export interface CatalogFilters {
@@ -10,6 +14,7 @@ export interface CatalogFilters {
   areaId?: string;
   minPrice?: number;
   maxPrice?: number;
+  priceUnit?: 'month' | 'bed';
   rentalType?: string;
   bedrooms?: number;
   furnishedStatus?: string;
@@ -26,13 +31,103 @@ const inputClass =
   'h-11 w-full rounded-lg border border-brand-border bg-white px-3 text-sm text-brand-ink outline-none transition focus:border-brand-accent focus:ring-2 focus:ring-brand-accent/30';
 
 /** Shared filter form used by the desktop sidebar and the mobile bottom sheet. */
+type Ranges = Partial<Record<'month' | 'bed', { min: number; max: number; count: number }>>;
+
+/**
+ * Dual-handle rent slider. Bounds come from the real lowest/highest price currently listed,
+ * separately for whole-place and per-bed listings so the two are never mixed on one axis.
+ */
+function PriceSlider({
+  filters,
+  set,
+}: {
+  filters: CatalogFilters;
+  set: (patch: Partial<CatalogFilters>) => void;
+}) {
+  const { t, num } = useI18n();
+  const [ranges, setRanges] = useState<Ranges | null>(null);
+  useEffect(() => {
+    apiFetch<{ data: { ranges: Ranges } }>('/apartments/price-range')
+      .then((r) => setRanges(r.data.ranges))
+      .catch(() => setRanges(null));
+  }, []);
+
+  const basis: 'month' | 'bed' = filters.priceUnit ?? (ranges?.month ? 'month' : 'bed');
+  const range = ranges?.[basis];
+  const [drag, setDrag] = useState<[number, number] | null>(null);
+  useEffect(() => setDrag(null), [basis, filters.minPrice, filters.maxPrice]);
+  if (!ranges || !range) return null;
+
+  const { min, max } = range;
+  const both = Boolean(ranges.month && ranges.bed);
+  const step = max - min > 2000 ? 100 : max - min > 400 ? 50 : 10;
+  const lo = Math.max(min, filters.minPrice ?? min);
+  const hi = Math.min(max, filters.maxPrice ?? max);
+  const value: [number, number] = drag ?? [lo, hi];
+
+  const commit = ([a, b]: [number, number]) => {
+    const full = a <= min && b >= max;
+    set({
+      minPrice: full || a <= min ? undefined : a,
+      maxPrice: full || b >= max ? undefined : b,
+      priceUnit: both || filters.priceUnit ? basis : undefined,
+    });
+  };
+  const chooseBasis = (b: 'month' | 'bed') =>
+    set({ priceUnit: b, minPrice: undefined, maxPrice: undefined });
+
+  return (
+    <div>
+      <p className="mb-2 text-sm font-semibold text-brand-ink">
+        {t(basis === 'bed' ? 'cat.rentBed' : 'cat.rentWhole')}
+      </p>
+      {both ? (
+        <div className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-brand-primary-soft p-1 text-sm font-semibold">
+          {(['month', 'bed'] as const).map((b) => (
+            <button
+              key={b}
+              type="button"
+              onClick={() => chooseBasis(b)}
+              className={`h-9 rounded-md transition ${
+                basis === b ? 'bg-brand-accent text-white shadow-sm' : 'text-brand-primary'
+              }`}
+            >
+              {t(b === 'bed' ? 'cat.basisBed' : 'cat.basisWhole')}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      {min < max ? (
+        <div className="px-2" dir="ltr">
+          <Slider
+            range
+            min={min}
+            max={max}
+            step={step}
+            value={value}
+            onChange={(v) => setDrag(v as [number, number])}
+            onChangeComplete={(v) => commit(v as [number, number])}
+            tooltip={{ formatter: (v) => num(v ?? 0) }}
+            aria-label={t('cat.rangeAria')}
+          />
+        </div>
+      ) : null}
+      <div className="flex justify-between text-sm font-semibold text-brand-primary">
+        <span>{num(value[0])}</span>
+        <span>{num(value[1])}</span>
+      </div>
+    </div>
+  );
+}
+
 export function FilterPanel({ filters, onChange, initialLocation }: FilterPanelProps) {
+  const { t, num } = useI18n();
   const set = (patch: Partial<CatalogFilters>) => onChange({ ...filters, ...patch });
 
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <p className="mb-2 text-sm font-semibold text-brand-ink">Location</p>
+        <p className="mb-2 text-sm font-semibold text-brand-ink">{t('cat.location')}</p>
         <LocationCascade
           initial={initialLocation}
           onChange={(sel) => set(sel)}
@@ -40,83 +135,61 @@ export function FilterPanel({ filters, onChange, initialLocation }: FilterPanelP
         />
       </div>
 
-      <div>
-        <p className="mb-2 text-sm font-semibold text-brand-ink">Monthly rent (EGP)</p>
-        <div className="grid grid-cols-2 gap-2">
-          <input
-            type="number"
-            min={0}
-            placeholder="Min"
-            aria-label="Minimum monthly rent in EGP"
-            className={inputClass}
-            value={filters.minPrice ?? ''}
-            onChange={(e) => set({ minPrice: e.target.value ? Number(e.target.value) : undefined })}
-          />
-          <input
-            type="number"
-            min={0}
-            placeholder="Max"
-            aria-label="Maximum monthly rent in EGP"
-            className={inputClass}
-            value={filters.maxPrice ?? ''}
-            onChange={(e) => set({ maxPrice: e.target.value ? Number(e.target.value) : undefined })}
-          />
-        </div>
-      </div>
+      <PriceSlider filters={filters} set={set} />
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-brand-ink">Rental type</p>
+        <p className="mb-2 text-sm font-semibold text-brand-ink">{t('cat.rentalType')}</p>
         <select
-          aria-label="Rental type"
+          aria-label={t('cat.rentalType')}
           className={inputClass}
           value={filters.rentalType ?? ''}
           onChange={(e) => set({ rentalType: e.target.value || undefined })}
         >
-          <option value="">Any</option>
-          <option value="entire">Entire place</option>
-          <option value="shared">Shared</option>
-          <option value="private_room">Private room</option>
+          <option value="">{t('cat.any')}</option>
+          <option value="entire">{t('rt.entire')}</option>
+          <option value="shared">{t('rt.shared')}</option>
+          <option value="private_room">{t('rt.private_room')}</option>
         </select>
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-brand-ink">Bedrooms</p>
+        <p className="mb-2 text-sm font-semibold text-brand-ink">{t('cat.bedrooms')}</p>
         <select
-          aria-label="Bedrooms"
+          aria-label={t('cat.bedrooms')}
           className={inputClass}
           value={filters.bedrooms ?? ''}
           onChange={(e) => set({ bedrooms: e.target.value ? Number(e.target.value) : undefined })}
         >
-          <option value="">Any</option>
+          <option value="">{t('cat.any')}</option>
           {[1, 2, 3, 4, 5].map((n) => (
             <option key={n} value={n}>
-              {n}+
+              {num(n)}+
             </option>
           ))}
         </select>
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-brand-ink">Furnishing</p>
+        <p className="mb-2 text-sm font-semibold text-brand-ink">{t('cat.furnishing')}</p>
         <select
-          aria-label="Furnishing"
+          aria-label={t('cat.furnishing')}
           className={inputClass}
           value={filters.furnishedStatus ?? ''}
           onChange={(e) => set({ furnishedStatus: e.target.value || undefined })}
         >
-          <option value="">Any</option>
-          <option value="furnished">Furnished</option>
-          <option value="semi_furnished">Semi-furnished</option>
-          <option value="unfurnished">Unfurnished</option>
+          <option value="">{t('cat.any')}</option>
+          <option value="furnished">{t('fs.furnished')}</option>
+          <option value="semi_furnished">{t('fs.semi_furnished')}</option>
+          <option value="unfurnished">{t('fs.unfurnished')}</option>
         </select>
       </div>
 
       <button
         type="button"
         onClick={() => onChange({ sortBy: 'newest' })}
-        className="text-left text-sm font-medium text-brand-primary hover:underline"
+        className="text-start text-sm font-medium text-brand-primary hover:underline"
       >
-        Clear all filters
+        {t('cat.clear')}
       </button>
     </div>
   );
@@ -124,6 +197,7 @@ export function FilterPanel({ filters, onChange, initialLocation }: FilterPanelP
 
 /** Mobile: floating filter button + bottom sheet wrapping FilterPanel. */
 export function MobileFilterSheet({ filters, onChange, initialLocation }: FilterPanelProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -132,12 +206,12 @@ export function MobileFilterSheet({ filters, onChange, initialLocation }: Filter
         onClick={() => setOpen(true)}
         className="fixed bottom-5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-brand-primary px-6 py-3 font-semibold text-white shadow-lg lg:hidden"
       >
-        Filters
+        {t('cat.filters')}
       </button>
       {open ? (
         <div className="fixed inset-0 z-50 lg:hidden">
           <button
-            aria-label="Close filters"
+            aria-label={t('cat.closeFilters')}
             className="absolute inset-0 bg-black/40"
             onClick={() => setOpen(false)}
           />
@@ -149,7 +223,7 @@ export function MobileFilterSheet({ filters, onChange, initialLocation }: Filter
               onClick={() => setOpen(false)}
               className="mt-5 flex h-12 w-full items-center justify-center rounded-lg bg-brand-accent font-semibold text-white"
             >
-              Show results
+              {t('cat.showResults')}
             </button>
           </div>
         </div>

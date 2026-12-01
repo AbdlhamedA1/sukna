@@ -7,9 +7,11 @@ import { AuthCard } from '../../../components/auth/AuthCard';
 import { OtpInput } from '../../../components/auth/OtpInput';
 import { SubmitButton } from '../../../components/auth/SubmitButton';
 import { apiFetch } from '../../../lib/api';
+import { useI18n } from '../../../lib/i18n';
 
 function VerifyEmailForm() {
   const router = useRouter();
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const email = searchParams.get('email') ?? '';
   const [code, setCode] = useState('');
@@ -33,7 +35,7 @@ function VerifyEmailForm() {
       });
       router.push('/login');
     } catch {
-      setError('That code did not work. Check the code and try again, or request a new one.');
+      setError(t('auth.badCode'));
     } finally {
       setLoading(false);
     }
@@ -47,32 +49,32 @@ function VerifyEmailForm() {
         method: 'POST',
         body: JSON.stringify({ email }),
       });
-      setNotice('A new code is on its way.');
+      setNotice(t('auth.newCode'));
     } catch {
-      setError('Could not resend the code right now. Try again in a moment.');
+      setError(t('auth.resendFail'));
     }
   }
 
   return (
     <AuthCard
-      title="Verify your email"
+      title={t('auth.verifyTitle')}
       subtitle={
         email
-          ? `We sent a 6-digit code to ${email}.`
-          : 'Enter the 6-digit code we sent to your email.'
+          ? t('auth.sentTo', { email })
+          : t('auth.sentToGeneric')
       }
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5" noValidate>
         <OtpInput onChange={setCode} disabled={loading} />
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
         {notice ? <p className="text-sm text-green-700">{notice}</p> : null}
-        <SubmitButton loading={loading}>Verify email</SubmitButton>
+        <SubmitButton loading={loading}>{t('auth.verifyBtn')}</SubmitButton>
         <button
           type="button"
           onClick={resend}
           className="text-sm font-medium text-brand-primary hover:underline"
         >
-          Resend code
+          {t('auth.resend')}
         </button>
       </form>
     </AuthCard>

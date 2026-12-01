@@ -22,6 +22,8 @@ export interface BuildingItem {
 export interface CreateBuildingBody {
   name: string;
   description: string;
+  nameAr?: string;
+  streetAddressAr?: string;
   mainImage: string;
   mainImagePublicId: string;
   additionalImages: string[];

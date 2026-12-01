@@ -4,10 +4,12 @@ import { useState } from 'react';
 
 import { apiFetch } from '../../lib/api';
 import { whatsappLink } from '../../lib/contact';
+import { useI18n } from '../../lib/i18n';
 
 export interface OrderablePackage {
   _id: string;
   nameEn: string;
+  nameAr?: string;
 }
 
 const fieldClass =
@@ -19,6 +21,8 @@ const fieldClass =
  * the fallback channel: it opens even if recording the order fails.
  */
 export function OrderPackageButton({ pkg, className }: { pkg: OrderablePackage; className?: string }) {
+  const { t, pick } = useI18n();
+  const pkgName = pick(pkg.nameEn, pkg.nameAr);
   const [open, setOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState('');
@@ -31,7 +35,7 @@ export function OrderPackageButton({ pkg, className }: { pkg: OrderablePackage; 
     const ownerPhone = String(form.get('ownerPhone') ?? '').trim();
     const propertyNote = String(form.get('propertyNote') ?? '').trim();
     if (ownerName.length < 2 || ownerPhone.length < 8) {
-      setFormError('Add your name and a phone number we can reach you on.');
+      setFormError(t('pk.needInfo'));
       return;
     }
     setFormError('');
@@ -51,9 +55,7 @@ export function OrderPackageButton({ pkg, className }: { pkg: OrderablePackage; 
     } finally {
       setSending(false);
       window.open(
-        whatsappLink(
-          `Hi SUKNA, I would like the "${pkg.nameEn}" advertising package. My name is ${ownerName}.`,
-        ),
+        whatsappLink(t('pk.waText', { name: pkgName, owner: ownerName })),
         '_blank',
         'noopener',
       );
@@ -74,35 +76,35 @@ export function OrderPackageButton({ pkg, className }: { pkg: OrderablePackage; 
           'mt-5 flex h-11 w-full cursor-pointer items-center justify-center rounded-xl bg-[#25D366] font-semibold text-white transition hover:opacity-90'
         }
       >
-        Order on WhatsApp
+        {t('pk.order')}
       </button>
 
       {open ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          <button aria-label="Close" className="absolute inset-0 cursor-pointer bg-black/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <button aria-label={t('pk.close')} className="absolute inset-0 cursor-pointer bg-black/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <div className="relative w-full max-w-md rounded-3xl border border-brand-border bg-white p-6 shadow-2xl sm:p-7">
-            <h2 className="text-xl font-bold text-brand-primary">Order {pkg.nameEn}</h2>
+            <h2 className="text-xl font-bold text-brand-primary">{t('pk.orderTitle', { name: pkgName })}</h2>
             <p className="mt-1 text-sm text-brand-muted">
-              We record your order and open WhatsApp so you can confirm it with us.
+              {t('pk.orderDesc')}
             </p>
             <form onSubmit={submitOrder} className="mt-5 flex flex-col gap-4" noValidate>
               <div>
                 <label htmlFor="ownerName" className="mb-1 block text-sm font-semibold text-brand-ink">
-                  Your name
+                  {t('pk.yourName')}
                 </label>
                 <input id="ownerName" name="ownerName" className={fieldClass} autoComplete="name" required />
               </div>
               <div>
                 <label htmlFor="ownerPhone" className="mb-1 block text-sm font-semibold text-brand-ink">
-                  WhatsApp number
+                  {t('pk.waNumber')}
                 </label>
-                <input id="ownerPhone" name="ownerPhone" className={fieldClass} autoComplete="tel" inputMode="tel" placeholder="01xxxxxxxxx" required />
+                <input id="ownerPhone" name="ownerPhone" className={fieldClass} autoComplete="tel" inputMode="tel" placeholder="01xxxxxxxxx" dir="ltr" required />
               </div>
               <div>
                 <label htmlFor="propertyNote" className="mb-1 block text-sm font-semibold text-brand-ink">
-                  Which property? <span className="font-normal text-brand-muted">(optional)</span>
+                  {t('pk.property')} <span className="font-normal text-brand-muted">{t('pk.optional')}</span>
                 </label>
-                <input id="propertyNote" name="propertyNote" className={fieldClass} placeholder="e.g. apartment in University District, Sohag" />
+                <input id="propertyNote" name="propertyNote" className={fieldClass} placeholder={t('pk.propertyPh')} />
               </div>
               {formError ? <p className="text-sm text-red-600">{formError}</p> : null}
               <button
@@ -110,7 +112,7 @@ export function OrderPackageButton({ pkg, className }: { pkg: OrderablePackage; 
                 disabled={sending}
                 className="flex h-12 cursor-pointer items-center justify-center rounded-xl bg-[#25D366] font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
               >
-                {sending ? 'Sending…' : 'Create order & open WhatsApp'}
+                {sending ? t('pk.sending') : t('pk.submit')}
               </button>
             </form>
           </div>

@@ -4,6 +4,7 @@ import { Footer } from '../components/landing/Footer';
 import { Hero } from '../components/landing/Hero';
 import { HowItWorks } from '../components/landing/HowItWorks';
 import { PackagesTeaser } from '../components/landing/PackagesTeaser';
+import { StudentHelp } from '../components/landing/StudentHelp';
 import { WhySukna } from '../components/landing/WhySukna';
 
 export default function HomePage() {
@@ -15,6 +16,7 @@ export default function HomePage() {
       <WhySukna />
       <PackagesTeaser />
       <ContactOwners />
+      <StudentHelp />
       <Footer />
     </main>
   );

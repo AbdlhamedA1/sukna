@@ -1,4 +1,8 @@
+'use client';
+
 /* eslint-disable @next/next/no-img-element */
+import { useI18n } from '../lib/i18n';
+
 export function Logo({
   variant = 'dark',
   art = 'header',
@@ -10,16 +14,19 @@ export function Logo({
   art?: 'header' | 'full';
   className?: string;
 }) {
+  const { t, theme } = useI18n();
+  // In dark mode the navy wordmark would vanish, so use the white artwork.
+  const white = variant === 'white' || theme === 'dark';
   const src =
     art === 'full'
-      ? variant === 'white'
+      ? white
         ? '/logo-h-white.png'
         : '/logo-h.png'
-      : variant === 'white'
+      : white
         ? '/logo-header-white.png'
         : '/logo-header.png';
   return (
-    <a href="/" aria-label="SUKNA home" className="inline-flex shrink-0 cursor-pointer items-center rounded-lg transition hover:opacity-80">
+    <a href="/" aria-label={t('nav.homeAria')} className="inline-flex shrink-0 cursor-pointer items-center rounded-lg transition hover:opacity-80">
       <img src={src} alt="SUKNA" className={`${className} w-auto`} />
     </a>
   );

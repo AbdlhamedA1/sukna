@@ -4,8 +4,9 @@ export interface IAdvertisingPackage extends Document {
   nameAr: string;
   nameEn: string;
   price: number;
-  durationDays: number;
+  durationDays?: number;
   benefits: string[];
+  benefitsAr: string[];
   isFeatured: boolean;
   isActive: boolean;
   displayOrder: number;
@@ -18,8 +19,10 @@ const advertisingPackageSchema = new Schema<IAdvertisingPackage>(
     nameEn: { type: String, required: true, trim: true, minlength: 3, maxlength: 100 },
     // PLACEHOLDER pricing until commercial approval (ADR-021).
     price: { type: Number, required: true, min: 0 },
-    durationDays: { type: Number, required: true, min: 1, max: 365 },
+    // Optional: some packages (broker / Gold) are not time-based.
+    durationDays: { type: Number, min: 1, max: 365 },
     benefits: { type: [String], required: true, default: [] },
+    benefitsAr: { type: [String], default: [] },
     isFeatured: { type: Boolean, required: true, default: false },
     isActive: { type: Boolean, required: true, default: true },
     displayOrder: { type: Number, required: true, default: 0 },

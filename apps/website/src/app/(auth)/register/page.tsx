@@ -8,9 +8,11 @@ import { AuthCard } from '../../../components/auth/AuthCard';
 import { FormField } from '../../../components/auth/FormField';
 import { SubmitButton } from '../../../components/auth/SubmitButton';
 import { apiFetch } from '../../../lib/api';
+import { useI18n } from '../../../lib/i18n';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -21,7 +23,7 @@ export default function RegisterPage() {
     const password = String(form.get('password') ?? '');
     const confirmPassword = String(form.get('confirmPassword') ?? '');
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('auth.mismatch'));
       return;
     }
     setLoading(true);
@@ -46,7 +48,7 @@ export default function RegisterPage() {
       }
       router.push(`/verify-email?email=${encodeURIComponent(String(form.get('email')))}`);
     } catch (e) {
-      setError(e instanceof Error && !e.message.startsWith('API request failed') ? e.message : 'Registration failed. Please check your details and try again.');
+      setError(e instanceof Error && !e.message.startsWith('API request failed') ? e.message : t('auth.regFail'));
     } finally {
       setLoading(false);
     }
@@ -54,36 +56,36 @@ export default function RegisterPage() {
 
   return (
     <AuthCard
-      title="Create your account"
-      subtitle="Create a free account to save favorites and contact owners."
+      title={t('auth.createTitle')}
+      subtitle={t('auth.createSub')}
       footer={
         <>
-          Already have an account?{' '}
+          {t('auth.haveAccount')}{' '}
           <Link href="/login" className="font-semibold text-brand-accent hover:underline">
-            Log in
+            {t('det.login')}
           </Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <FormField label="Full name" name="fullName" autoComplete="name" required />
-        <FormField label="Email" name="email" type="email" autoComplete="email" required />
+        <FormField label={t('auth.fullName')} name="fullName" autoComplete="name" required />
+        <FormField label={t('auth.email')} name="email" type="email" autoComplete="email" required />
         <FormField
-          label="Password"
+          label={t('auth.password')}
           name="password"
           type="password"
           autoComplete="new-password"
           required
         />
         <FormField
-          label="Confirm password"
+          label={t('auth.confirmPassword')}
           name="confirmPassword"
           type="password"
           autoComplete="new-password"
           required
         />
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <SubmitButton loading={loading}>Create account</SubmitButton>
+        <SubmitButton loading={loading}>{t('auth.createBtn')}</SubmitButton>
       </form>
     </AuthCard>
   );

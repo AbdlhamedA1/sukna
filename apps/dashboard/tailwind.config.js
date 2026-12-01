@@ -1,32 +1,33 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
         // SUKNA brand tokens — docs/UI_UX_GUIDELINES.md §2
         brand: {
-          primary: '#123B35',
-          'primary-hover': '#1B4E47',
-          'primary-soft': '#E8EFE9',
-          accent: '#E88A35',
-          'accent-hover': '#D47827',
-          'accent-soft': '#FDF4EC',
-          canvas: '#F7F5F0',
-          surface: '#FFFFFF',
-          charcoal: '#252B28',
-          muted: '#5A6460',
-          light: '#8C9691',
-          border: '#E5E2DA',
+          primary: 'var(--c-primary)',
+          'primary-hover': 'var(--c-primary-hover)',
+          'primary-soft': 'var(--c-primary-soft)',
+          accent: 'var(--c-accent)',
+          'accent-hover': 'var(--c-accent-hover)',
+          'accent-soft': 'var(--c-accent-soft)',
+          canvas: 'var(--c-canvas)',
+          surface: 'var(--c-surface)',
+          charcoal: 'var(--c-charcoal)',
+          muted: 'var(--c-muted)',
+          light: 'var(--c-light)',
+          border: 'var(--c-border)',
         },
         success: '#226E43',
-        'success-soft': '#EBF5EE',
+        'success-soft': 'var(--c-success-soft)',
         warning: '#C77700',
-        'warning-soft': '#FEF8EC',
+        'warning-soft': 'var(--c-warning-soft)',
         danger: '#B92525',
-        'danger-soft': '#FDF0F0',
+        'danger-soft': 'var(--c-danger-soft)',
         info: '#205A87',
-        'info-soft': '#EDF5FB',
+        'info-soft': 'var(--c-info-soft)',
       },
       fontFamily: {
         sans: [

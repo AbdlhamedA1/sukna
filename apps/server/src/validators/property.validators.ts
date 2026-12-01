@@ -14,6 +14,8 @@ export const createBuildingSchema = z
     cityId: objectId,
     areaId: objectId,
     streetAddress: z.string().trim().min(5).max(250),
+    nameAr: z.string().trim().max(150).default(''),
+    streetAddressAr: z.string().trim().max(250).default(''),
     googleMapsUrl: z.string().url(),
   })
   .strip();
@@ -39,6 +41,7 @@ export const apartmentQuerySchema = z
     areaId: objectId.optional(),
     minPrice: z.coerce.number().min(0).optional(),
     maxPrice: z.coerce.number().min(0).optional(),
+    priceUnit: z.enum(['month', 'bed']).optional(),
     rentalType: z.enum(['entire', 'shared', 'private_room']).optional(),
     bedrooms: z.coerce.number().int().min(1).max(15).optional(),
     bathrooms: z.coerce.number().int().min(1).max(10).optional(),
@@ -62,6 +65,8 @@ export const createApartmentSchema = z
   .object({
     buildingId: objectId,
     title: z.string().trim().min(5).max(150),
+    titleAr: z.string().trim().max(150).default(''),
+    descriptionAr: z.string().max(3000).default(''),
     description: z.string().min(20).max(3000),
     rentalPrice: z.number().min(100).max(500000),
     priceUnit: z.enum(['month', 'term', 'bed']).default('month'),

@@ -3,11 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { useI18n } from '../../lib/i18n';
 import { LocationCascade } from '../locations/LocationCascade';
 
 /** Hero search bar: cascaded location filters + a search CTA. */
 export function HeroSearch() {
   const router = useRouter();
+  const { t } = useI18n();
   const [selection, setSelection] = useState<{
     governorateId?: string;
     cityId?: string;
@@ -30,7 +32,7 @@ export function HeroSearch() {
         onClick={handleSearch}
         className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-brand-accent font-semibold text-white shadow-sm transition hover:bg-brand-accent-hover active:scale-[0.99] sm:w-auto sm:px-10"
       >
-        Search housing
+        {t('hero.search')}
       </button>
     </div>
   );

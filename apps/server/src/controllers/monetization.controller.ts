@@ -266,7 +266,10 @@ export async function recordPayment(req: Request, res: Response, next: NextFunct
     order.paymentStatus = 'paid';
     order.orderStatus = 'active';
     order.startDate = start;
-    order.endDate = new Date(start.getTime() + order.packageSnapshot.durationDays * DAY_MS);
+    // Packages without a duration (broker / Gold) have no end date.
+    order.endDate = order.packageSnapshot.durationDays
+      ? new Date(start.getTime() + order.packageSnapshot.durationDays * DAY_MS)
+      : null;
     await order.save();
 
     await audit(req, 'PAYMENT_CONFIRMED', 'PaymentRecord', payment._id, {

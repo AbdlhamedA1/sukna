@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { apiFetch } from '../../lib/api';
+import { useI18n } from '../../lib/i18n';
 import type { ApartmentListItem } from '../../types/apartments';
 import { ApartmentCard } from '../apartments/ApartmentCard';
 import { Reveal } from './Reveal';
@@ -12,6 +13,7 @@ interface ListResponse {
 }
 
 export function FeaturedHomes() {
+  const { t, dir } = useI18n();
   const [items, setItems] = useState<ApartmentListItem[] | null>(null);
 
   useEffect(() => {
@@ -34,11 +36,11 @@ export function FeaturedHomes() {
       <div className="mx-auto w-full max-w-container px-4 sm:px-8">
         <Reveal className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-sm font-bold uppercase tracking-widest text-brand-teal">Just added</p>
-            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-brand-primary sm:text-4xl">Latest homes</h2>
+            <p className="text-sm font-bold uppercase tracking-widest text-brand-teal">{t('home.justAdded')}</p>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-brand-primary sm:text-4xl">{t('home.latest')}</h2>
           </div>
           <a href="/apartments" className="rounded-full border border-brand-border bg-white px-5 py-2 text-sm font-semibold text-brand-primary shadow-sm transition hover:shadow-md">
-            Browse all homes &rarr;
+            {t('home.browseAll')} {dir === 'rtl' ? '\u2190' : '\u2192'}
           </a>
         </Reveal>
 
@@ -58,8 +60,8 @@ export function FeaturedHomes() {
               <path d="M5 9.5V21h14V9.5" />
               <path d="M9 21v-6h6v6" />
             </svg>
-            <p className="mt-4 font-semibold text-brand-ink">New homes are on their way</p>
-            <p className="mt-1 text-sm text-brand-muted">Homes appear here as soon as they are published.</p>
+            <p className="mt-4 font-semibold text-brand-ink">{t('home.emptyTitle')}</p>
+            <p className="mt-1 text-sm text-brand-muted">{t('home.emptyBody')}</p>
           </div>
         )}
       </div>

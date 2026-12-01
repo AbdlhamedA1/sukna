@@ -153,7 +153,7 @@ export function OrdersPage() {
             <Select showSearch optionFilterProp="label" options={apartments.filter((a) => a.listingStatus === 'published').map((a) => ({ value: a._id, label: a.title }))} />
           </Form.Item>
           <Form.Item name="packageId" label="Package" rules={[{ required: true }]}>
-            <Select options={packages.filter((p) => p.isActive).map((p) => ({ value: p._id, label: `${p.nameEn} - ${p.price} EGP / ${p.durationDays} days` }))} />
+            <Select options={packages.filter((p) => p.isActive).map((p) => ({ value: p._id, label: `${p.nameEn} - ${p.price} EGP${p.durationDays ? ` / ${p.durationDays} days` : ''}` }))} />
           </Form.Item>
         </Form>
       </Modal>

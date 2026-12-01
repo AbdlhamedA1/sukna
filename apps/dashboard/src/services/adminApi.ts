@@ -16,8 +16,9 @@ export interface PackageItem {
   nameAr: string;
   nameEn: string;
   price: number;
-  durationDays: number;
+  durationDays?: number | null;
   benefits: string[];
+  benefitsAr?: string[];
   isFeatured: boolean;
   isActive: boolean;
   displayOrder: number;
@@ -38,7 +39,7 @@ export interface OrderItem {
   ownerName?: string;
   ownerPhone?: string;
   propertyNote?: string;
-  packageSnapshot: { nameEn: string; price: number; durationDays: number };
+  packageSnapshot: { nameEn: string; price: number; durationDays?: number | null };
   orderStatus: 'pending' | 'active' | 'expired' | 'cancelled';
   paymentStatus: string;
   startDate: string | null;

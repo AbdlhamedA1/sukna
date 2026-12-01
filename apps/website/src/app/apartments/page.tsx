@@ -10,6 +10,7 @@ import {
 } from '../../components/apartments/FilterPanel';
 import type { LocationSelection } from '../../components/locations/LocationCascade';
 import { apiFetch } from '../../lib/api';
+import { useI18n } from '../../lib/i18n';
 import type { ApartmentListItem } from '../../types/apartments';
 
 interface ListResponse {
@@ -20,6 +21,7 @@ interface ListResponse {
 }
 
 export default function ApartmentsPage() {
+  const { t, num } = useI18n();
   const [filters, setFilters] = useState<CatalogFilters>({ sortBy: 'newest' });
   const [initialLocation, setInitialLocation] = useState<LocationSelection>({});
   const [page, setPage] = useState(1);
@@ -37,6 +39,7 @@ export default function ApartmentsPage() {
       areaId: params.get('areaId') ?? undefined,
       minPrice: num('minPrice'),
       maxPrice: num('maxPrice'),
+      priceUnit: (params.get('priceUnit') as 'month' | 'bed' | null) ?? undefined,
       rentalType: params.get('rentalType') ?? undefined,
       bedrooms: num('bedrooms'),
       furnishedStatus: params.get('furnishedStatus') ?? undefined,
@@ -72,7 +75,7 @@ export default function ApartmentsPage() {
         {/* Desktop sidebar */}
         <aside className="hidden w-72 shrink-0 lg:block">
           <div className="rounded-3xl border border-brand-border bg-white p-5 shadow-sm">
-            <h2 className="mb-4 font-bold text-brand-primary">Filters</h2>
+            <h2 className="mb-4 font-bold text-brand-primary">{t('cat.filters')}</h2>
             <FilterPanel
               filters={filters}
               initialLocation={initialLocation}
@@ -87,10 +90,10 @@ export default function ApartmentsPage() {
         <section className="flex-1 pb-24 lg:pb-8">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <h1 className="text-xl font-bold text-brand-primary sm:text-2xl">
-              {result ? `${result.pagination.total} ${result.pagination.total === 1 ? "home" : "homes"}` : 'Homes'}
+              {result ? t(result.pagination.total === 1 ? 'cat.homeCountOne' : 'cat.homeCountMany', { n: num(result.pagination.total) }) : t('cat.homes')}
             </h1>
             <select
-              aria-label="Sort by"
+              aria-label={t('cat.sort')}
               className="h-11 cursor-pointer rounded-xl border border-brand-border bg-white px-3 text-sm font-semibold text-brand-primary shadow-sm outline-none transition focus:border-brand-accent"
               value={filters.sortBy}
               onChange={(e) => {
@@ -98,9 +101,9 @@ export default function ApartmentsPage() {
                 setPage(1);
               }}
             >
-              <option value="newest">Newest</option>
-              <option value="price_asc">Price: low to high</option>
-              <option value="price_desc">Price: high to low</option>
+              <option value="newest">{t('cat.newest')}</option>
+              <option value="price_asc">{t('cat.priceAsc')}</option>
+              <option value="price_desc">{t('cat.priceDesc')}</option>
             </select>
           </div>
 
@@ -125,9 +128,9 @@ export default function ApartmentsPage() {
                 <circle cx="11" cy="11" r="7" />
                 <path d="m21 21-4.3-4.3" />
               </svg>
-              <p className="mt-4 font-semibold text-brand-ink">No homes match these filters yet.</p>
+              <p className="mt-4 font-semibold text-brand-ink">{t('cat.noneTitle')}</p>
               <p className="mt-1 text-sm text-brand-muted">
-                Try widening the price range or picking another area.
+                {t('cat.noneBody')}
               </p>
             </div>
           )}
@@ -140,10 +143,10 @@ export default function ApartmentsPage() {
                 onClick={() => setPage(page - 1)}
                 className="h-11 cursor-pointer rounded-xl border border-brand-border bg-white px-5 text-sm font-semibold text-brand-primary shadow-sm transition hover:bg-brand-primary-soft disabled:opacity-40"
               >
-                Previous
+                {t('cat.prev')}
               </button>
               <span className="text-sm text-brand-muted">
-                Page {page} of {result.pagination.pages}
+                {t('cat.page', { p: num(page), n: num(result.pagination.pages) })}
               </span>
               <button
                 type="button"
@@ -151,7 +154,7 @@ export default function ApartmentsPage() {
                 onClick={() => setPage(page + 1)}
                 className="h-11 cursor-pointer rounded-xl border border-brand-border bg-white px-5 text-sm font-semibold text-brand-primary shadow-sm transition hover:bg-brand-primary-soft disabled:opacity-40"
               >
-                Next
+                {t('cat.next')}
               </button>
             </div>
           ) : null}

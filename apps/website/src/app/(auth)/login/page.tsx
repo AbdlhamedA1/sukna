@@ -8,9 +8,11 @@ import { AuthCard } from '../../../components/auth/AuthCard';
 import { FormField } from '../../../components/auth/FormField';
 import { SubmitButton } from '../../../components/auth/SubmitButton';
 import { apiFetch } from '../../../lib/api';
+import { useI18n } from '../../../lib/i18n';
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -34,7 +36,7 @@ export default function LoginPage() {
       setError(
         msg && !msg.startsWith('API request failed')
           ? msg
-          : 'Login failed. Check your email and password, and make sure your email is verified.',
+          : t('auth.loginFail'),
       );
     } finally {
       setLoading(false);
@@ -43,33 +45,33 @@ export default function LoginPage() {
 
   return (
     <AuthCard
-      title="Welcome back"
-      subtitle="Log in to browse verified housing and manage your favorites."
+      title={t('auth.welcome')}
+      subtitle={t('auth.welcomeSub')}
       footer={
         <>
-          New to SUKNA?{' '}
+          {t('auth.newHere')}{' '}
           <Link href="/register" className="font-semibold text-brand-accent hover:underline">
-            Create an account
+            {t('auth.create')}
           </Link>
         </>
       }
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
-        <FormField label="Email" name="email" type="email" autoComplete="email" required />
+        <FormField label={t('auth.email')} name="email" type="email" autoComplete="email" required />
         <FormField
-          label="Password"
+          label={t('auth.password')}
           name="password"
           type="password"
           autoComplete="current-password"
           required
         />
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
-        <SubmitButton loading={loading}>Log in</SubmitButton>
+        <SubmitButton loading={loading}>{t('det.login')}</SubmitButton>
         <Link
           href="/forgot-password"
           className="text-center text-sm font-medium text-brand-primary hover:underline"
         >
-          Forgot your password?
+          {t('auth.forgot')}
         </Link>
       </form>
     </AuthCard>

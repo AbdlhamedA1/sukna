@@ -1,6 +1,7 @@
 export interface ApartmentListItem {
   _id: string;
   title: string;
+  titleAr?: string;
   rentalPrice: number;
   priceUnit?: 'month' | 'term' | 'bed';
   depositAmount?: number;
@@ -15,7 +16,9 @@ export interface ApartmentListItem {
   buildingId: {
     _id: string;
     name: string;
+    nameAr?: string;
     streetAddress: string;
+    streetAddressAr?: string;
     googleMapsUrl: string;
     location?: { lat: number; lng: number } | null;
   };

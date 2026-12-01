@@ -65,6 +65,8 @@ export function ApartmentsPage() {
         buildingId: String(values.buildingId),
         title: String(values.title),
         description: String(values.description),
+        titleAr: values.titleAr ? String(values.titleAr) : '',
+        descriptionAr: values.descriptionAr ? String(values.descriptionAr) : '',
         rentalPrice: Number(values.rentalPrice),
         priceUnit: (values.priceUnit as 'month' | 'term' | 'bed') ?? 'month',
         depositAmount: values.depositAmount ? Number(values.depositAmount) : undefined,
@@ -254,6 +256,12 @@ export function ApartmentsPage() {
             rules={[{ required: true, min: 20 }]}
           >
             <Input.TextArea rows={3} maxLength={3000} />
+          </Form.Item>
+          <Form.Item name="titleAr" label="Title in Arabic (optional)">
+            <Input dir="rtl" />
+          </Form.Item>
+          <Form.Item name="descriptionAr" label="Description in Arabic (optional)">
+            <Input.TextArea rows={3} maxLength={3000} dir="rtl" />
           </Form.Item>
           <div className="grid grid-cols-2 gap-3">
             <Form.Item name="rentalPrice" label="Price (EGP)" rules={[{ required: true }]}>

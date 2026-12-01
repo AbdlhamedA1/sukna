@@ -4,6 +4,8 @@ import { coordsFromMapsUrl } from '../utils/geo.js';
 
 export interface IBuilding extends Document {
   name: string;
+  nameAr?: string;
+  streetAddressAr?: string;
   description: string;
   mainImage: string;
   mainImagePublicId: string;
@@ -34,6 +36,8 @@ export const GOOGLE_MAPS_URL_REGEX =
 const buildingSchema = new Schema<IBuilding>(
   {
     name: { type: String, required: true, trim: true, minlength: 3, maxlength: 150 },
+    nameAr: { type: String, trim: true, default: '', maxlength: 150 },
+    streetAddressAr: { type: String, trim: true, default: '', maxlength: 250 },
     description: { type: String, default: '', maxlength: 1000 },
     mainImage: { type: String, required: true },
     mainImagePublicId: { type: String, required: true },

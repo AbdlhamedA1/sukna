@@ -15,6 +15,8 @@ export interface INearbyPlace {
 export interface IApartment extends Document {
   buildingId: Types.ObjectId;
   title: string;
+  titleAr?: string;
+  descriptionAr?: string;
   description: string;
   rentalPrice: number;
   priceUnit: 'month' | 'term' | 'bed';
@@ -48,6 +50,9 @@ const apartmentSchema = new Schema<IApartment>(
   {
     buildingId: { type: Schema.Types.ObjectId, ref: 'Building', required: true },
     title: { type: String, required: true, trim: true, minlength: 5, maxlength: 150 },
+    // Optional Arabic content, entered by the admin. Never machine-translated.
+    titleAr: { type: String, trim: true, default: '', maxlength: 150 },
+    descriptionAr: { type: String, default: '', maxlength: 3000 },
     description: { type: String, required: true, minlength: 20, maxlength: 3000 },
     rentalPrice: { type: Number, required: true, min: 100, max: 500000 },
     priceUnit: { type: String, enum: ['month', 'term', 'bed'], default: 'month' },

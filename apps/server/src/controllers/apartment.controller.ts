@@ -47,6 +47,7 @@ export async function listApartments(req: Request, res: Response, next: NextFunc
       areaId?: string;
       minPrice?: number;
       maxPrice?: number;
+      priceUnit?: 'month' | 'bed';
       rentalType?: string;
       bedrooms?: number;
       bathrooms?: number;
@@ -62,12 +63,14 @@ export async function listApartments(req: Request, res: Response, next: NextFunc
     if (q.furnishedStatus) filter.furnishedStatus = q.furnishedStatus;
     if (q.minPrice !== undefined || q.maxPrice !== undefined) {
       // The filter is a monthly rent range, so per-term listings are excluded from it.
-      filter.priceUnit = { $ne: 'term' };
+      filter.priceUnit = q.priceUnit ?? { $ne: 'term' };
       filter.rentalPrice = {
         ...(q.minPrice !== undefined ? { $gte: q.minPrice } : {}),
         ...(q.maxPrice !== undefined ? { $lte: q.maxPrice } : {}),
       };
     }
+
+    if (q.priceUnit) filter.priceUnit = q.priceUnit;
 
     // Location filters resolve through the building.
     let buildingIds: Types.ObjectId[] | null = null;
@@ -87,7 +90,7 @@ export async function listApartments(req: Request, res: Response, next: NextFunc
     const [items, total] = await Promise.all([
       Apartment.find(filter)
         .select(PUBLIC_PROJECTION)
-        .populate('buildingId', 'name streetAddress googleMapsUrl governorateId cityId areaId location')
+        .populate('buildingId', 'name nameAr streetAddress streetAddressAr googleMapsUrl governorateId cityId areaId location')
         .sort(SORTS[q.sortBy] ?? SORTS.newest)
         .skip((q.page - 1) * q.limit)
         .limit(q.limit),
@@ -106,6 +109,24 @@ export async function listApartments(req: Request, res: Response, next: NextFunc
         pagination: { page: q.page, limit: q.limit, total, pages: Math.ceil(total / q.limit) },
       },
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
+ * GET /apartments/price-range - real lowest/highest price among currently listed homes,
+ * per price basis ('month' = whole place per month, 'bed' = per bed per month).
+ */
+export async function priceRange(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const rows = await Apartment.aggregate<{ _id: string; min: number; max: number; count: number }>([
+      { $match: { ...PUBLIC_LISTING, priceUnit: { $in: ['month', 'bed'] }, rentalPrice: { $gt: 0 } } },
+      { $group: { _id: '$priceUnit', min: { $min: '$rentalPrice' }, max: { $max: '$rentalPrice' }, count: { $sum: 1 } } },
+    ]);
+    const ranges: Record<string, { min: number; max: number; count: number }> = {};
+    for (const r of rows) ranges[r._id] = { min: r.min, max: r.max, count: r.count };
+    res.status(200).json({ success: true, data: { ranges } });
   } catch (err) {
     next(err);
   }
