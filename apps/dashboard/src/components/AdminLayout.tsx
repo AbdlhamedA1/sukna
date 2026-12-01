@@ -42,6 +42,11 @@ const ITEMS = [
   { key: '/account', icon: <UserOutlined />, label: 'Account' },
 ];
 
+/** Name shown instead of the email; falls back to the part of the email before the @. */
+export function displayName(u?: { fullName?: string; email?: string } | null): string {
+  return u?.fullName?.trim() || u?.email?.split('@')[0] || '';
+}
+
 export function AdminLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -98,7 +103,7 @@ export function AdminLayout() {
             {!desktop && <img src="/logo-header.png" alt="SUKNA Admin" className="h-9 w-auto" />}
           </div>
           <div className="flex items-center gap-3">
-            <span className="hidden text-sm text-brand-muted sm:inline">{data?.data.user.email}</span>
+            <span className="hidden text-sm text-brand-muted sm:inline">{displayName(data?.data.user)}</span>
             <Button aria-label="Language" icon={<GlobalOutlined />} onClick={toggleLang}>{rtl ? 'EN' : 'عربي'}</Button>
             <Button aria-label="Theme" icon={<BulbOutlined />} onClick={toggleTheme} />
             <Button danger icon={<LogoutOutlined />} loading={isLoading} onClick={onLogout}>

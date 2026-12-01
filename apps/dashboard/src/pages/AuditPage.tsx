@@ -39,7 +39,7 @@ export function AuditPage() {
         pagination={{ current: page, pageSize: 25, total: data?.pagination.total, onChange: setPage, showSizeChanger: false }}
         columns={[
           { title: 'When', dataIndex: 'createdAt', render: (d: string) => dayjs(d).format('DD MMM YYYY HH:mm') },
-          { title: 'Actor', render: (_, l: AuditItem) => (l.actorId && typeof l.actorId === 'object' ? l.actorId.email : l.actorRole) },
+          { title: 'Actor', render: (_, l: AuditItem) => (l.actorId && typeof l.actorId === 'object' ? (l.actorId.fullName || l.actorId.email) : l.actorRole) },
           { title: 'Action', dataIndex: 'action', render: (a: string) => a.replace(/_/g, ' ').toLowerCase() },
           { title: 'Target', dataIndex: 'targetEntity' },
           { title: 'IP', dataIndex: 'ipAddress' },

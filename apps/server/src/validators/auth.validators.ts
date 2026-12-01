@@ -56,6 +56,10 @@ export const resetPasswordSchema = z
     message: 'Passwords do not match.',
   });
 
+export const updateProfileSchema = z
+  .object({ fullName: z.string().trim().min(3, 'Name must be at least 3 characters.').max(100) })
+  .strip();
+
 export const changePasswordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Current password is required.'),

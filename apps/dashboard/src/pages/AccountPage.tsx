@@ -3,9 +3,11 @@ import { useNavigate } from 'react-router-dom';
 
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { clearSessionUser, selectCurrentUser } from '../features/auth/authSlice';
+import { displayName } from '../components/AdminLayout';
 import { apiSlice } from '../services/apiSlice';
 import {
   useChangePasswordMutation,
+  useUpdateProfileMutation,
   useMeQuery,
 } from '../services/authApi';
 
@@ -23,6 +25,7 @@ export function AccountPage() {
   const storeUser = useAppSelector(selectCurrentUser);
   const { data } = useMeQuery();
   const [changePassword, { isLoading: changing }] = useChangePasswordMutation();
+  const [updateProfile, { isLoading: saving }] = useUpdateProfileMutation();
   const { message } = App.useApp();
   const [form] = Form.useForm<PasswordForm>();
 
@@ -49,7 +52,23 @@ export function AccountPage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
       <Title level={3} className="!mb-1 !text-brand-primary">Account</Title>
-      <p className="mb-6 text-sm text-brand-muted">{user?.fullName} · {user?.email}</p>
+      <p className="mb-6 text-sm text-brand-muted">{displayName(user)}</p>
+      <Card title="Display name" className="mb-4 border-brand-border">
+        <Form layout="vertical" initialValues={{ fullName: user?.fullName }} key={user?.fullName} requiredMark={false}
+          onFinish={async (v: { fullName: string }) => {
+            try {
+              await updateProfile({ fullName: v.fullName }).unwrap();
+              message.success('Name saved.');
+            } catch {
+              message.error('Could not save the name.');
+            }
+          }}>
+          <Form.Item name="fullName" label="Name shown in the dashboard" extra="Your email is still what you sign in with." rules={[{ required: true }, { min: 3 }]}>
+            <Input />
+          </Form.Item>
+          <Button type="primary" htmlType="submit" loading={saving}>Save name</Button>
+        </Form>
+      </Card>
       <Card title="Change password" className="border-brand-border">
             <Form<PasswordForm> form={form} layout="vertical" onFinish={onChangePassword} requiredMark={false}>
               <Form.Item name="currentPassword" label="Current password" rules={[{ required: true }]}>

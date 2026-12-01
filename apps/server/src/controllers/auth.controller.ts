@@ -222,6 +222,19 @@ export async function me(req: Request, res: Response, next: NextFunction) {
   }
 }
 
+/** POST /auth/profile - update the display name. Email stays the sign-in identifier. */
+export async function updateProfile(req: Request, res: Response, next: NextFunction) {
+  try {
+    const user = await User.findById(req.user!.id);
+    if (!user) throw httpError(404, 'User not found.');
+    user.fullName = req.body.fullName;
+    await user.save();
+    res.status(200).json({ success: true, data: { user: publicUser(user) } });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function forgotPassword(req: Request, res: Response, next: NextFunction) {
   try {
     const { email } = req.body;

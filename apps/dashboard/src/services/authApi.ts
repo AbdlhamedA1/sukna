@@ -28,6 +28,10 @@ export const authApi = apiSlice.injectEndpoints({
       query: () => '/auth/me',
       providesTags: ['Auth'],
     }),
+    updateProfile: build.mutation<Envelope<{ user: SessionUser }>, { fullName: string }>({
+      query: (body) => ({ url: '/auth/profile', method: 'POST', body }),
+      invalidatesTags: ['Auth'],
+    }),
     changePassword: build.mutation<
       Envelope<never>,
       { currentPassword: string; newPassword: string; confirmNewPassword: string }

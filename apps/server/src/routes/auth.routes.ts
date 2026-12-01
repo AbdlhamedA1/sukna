@@ -7,6 +7,7 @@ import { authRateLimiter } from '../middleware/rateLimit.js';
 import { validateBody } from '../middleware/validate.js';
 import {
   changePasswordSchema,
+  updateProfileSchema,
   forgotPasswordSchema,
   loginSchema,
   registerSchema,
@@ -65,6 +66,13 @@ authRouter.post(
 // Authenticated flows
 authRouter.post('/logout', csrfHeaderGuard, requireAuth, authController.logout);
 authRouter.get('/me', requireAuth, authController.me);
+authRouter.post(
+  '/profile',
+  csrfHeaderGuard,
+  requireAuth,
+  validateBody(updateProfileSchema),
+  authController.updateProfile,
+);
 authRouter.post(
   '/change-password',
   csrfHeaderGuard,
