@@ -15,6 +15,8 @@ interface Prefs {
 }
 
 const PrefsCtx = createContext<Prefs>({ theme: 'light', lang: 'en', toggleTheme() {}, toggleLang() {} });
+
+export const usePrefsContext = () => useContext(PrefsCtx);
 export const usePrefs = () => useContext(PrefsCtx);
 
 function read<T extends string>(key: string, allowed: T[], fallback: T): T {
@@ -54,14 +56,27 @@ export function AppProviders({ children }: PropsWithChildren) {
         theme={{
           algorithm: dark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
           token: {
-            colorPrimary: dark ? '#6FCFB8' : '#123B35',
-            colorInfo: '#205A87',
-            colorSuccess: '#226E43',
-            colorWarning: '#C77700',
-            colorError: '#B92525',
+            colorPrimary: dark ? '#2A7A71' : '#0B2540',
+            colorInfo: dark ? '#63C7B5' : '#2A7A71',
+            colorSuccess: dark ? '#3E9A6B' : '#226E43',
+            colorWarning: dark ? '#D99B3D' : '#C77700',
+            colorError: dark ? '#D9636B' : '#B92525',
             ...(dark
-              ? { colorBgLayout: '#0F1514', colorBgContainer: '#171E1C', colorBorder: '#2B3633' }
-              : { colorTextBase: '#252B28', colorBgLayout: '#F7F5F0', colorBgContainer: '#FFFFFF', colorBorder: '#E5E2DA' }),
+              ? {
+                  colorBgLayout: '#08182B',
+                  colorBgContainer: '#0F2540',
+                  colorBgElevated: '#14304C',
+                  colorBorder: '#1F3B57',
+                  colorBorderSecondary: '#1A324B',
+                  colorTextBase: '#E3EDF6',
+                }
+              : {
+                  colorTextBase: '#122A3F',
+                  colorBgLayout: '#F4F7FA',
+                  colorBgContainer: '#FFFFFF',
+                  colorBorder: '#DDE5EC',
+                  colorBorderSecondary: '#E7EDF3',
+                }),
             fontFamily:
               lang === 'ar'
                 ? "Cairo, Inter, system-ui, sans-serif"

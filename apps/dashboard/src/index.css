@@ -2,8 +2,26 @@
 @tailwind components;
 @tailwind utilities;
 
-:root{--c-primary:#123B35;--c-primary-hover:#1B4E47;--c-primary-soft:#E8EFE9;--c-accent:#E88A35;--c-accent-hover:#D47827;--c-accent-soft:#FDF4EC;--c-canvas:#F7F5F0;--c-surface:#FFFFFF;--c-charcoal:#252B28;--c-muted:#5A6460;--c-light:#8C9691;--c-border:#E5E2DA;--c-success-soft:#EBF5EE;--c-warning-soft:#FEF8EC;--c-danger-soft:#FDF0F0;--c-info-soft:#EDF5FB;}
-.dark{--c-primary:#6FCFB8;--c-primary-hover:#8FE0CC;--c-primary-soft:#1E3A35;--c-accent:#F29A4B;--c-accent-hover:#F7AE6B;--c-accent-soft:#3A2A1A;--c-canvas:#0F1514;--c-surface:#171E1C;--c-charcoal:#E6EBE8;--c-muted:#A4AFAA;--c-light:#7C8984;--c-border:#2B3633;--c-success-soft:#16301F;--c-warning-soft:#3A2D12;--c-danger-soft:#3A1A1A;--c-info-soft:#14283A;color-scheme:dark;}
+/* One palette from the SUKNA identity: navy #0B2540 with teal #2A7A71.
+   Light: white surfaces on a cool canvas. Dark: navy surfaces on a deeper navy canvas,
+   with the sidebar, header and cards sharing the same surface token. */
+:root{
+  --c-primary:#0B2540;--c-primary-hover:#16395C;--c-primary-soft:#E7EEF6;
+  --c-accent:#2A7A71;--c-accent-hover:#236A62;--c-accent-soft:#E4F1EF;
+  --c-canvas:#F4F7FA;--c-surface:#FFFFFF;
+  --c-charcoal:#122A3F;--c-muted:#4E6478;--c-light:#8496A8;
+  --c-border:#DDE5EC;--c-border-strong:#C6D3E0;
+  --c-success-soft:#E8F3EC;--c-warning-soft:#FDF4E6;--c-danger-soft:#FBEDED;--c-info-soft:#E9F2F9;
+}
+.dark{
+  --c-primary:#63C7B5;--c-primary-hover:#86D6C6;--c-primary-soft:#12304A;
+  --c-accent:#4FB3A6;--c-accent-hover:#6CC4B8;--c-accent-soft:#10333B;
+  --c-canvas:#08182B;--c-surface:#0F2540;
+  --c-charcoal:#E3EDF6;--c-muted:#9CB0C4;--c-light:#7289A0;
+  --c-border:#1F3B57;--c-border-strong:#2A4A69;
+  --c-success-soft:#10301F;--c-warning-soft:#3A2D12;--c-danger-soft:#3A1A22;--c-info-soft:#10293D;
+  color-scheme:dark;
+}
 
 @layer base {
   body {
@@ -38,7 +56,7 @@ input[type='radio'],
   transform: translateY(-1px);
 }
 .ant-btn-primary:not([disabled]):hover {
-  box-shadow: 0 6px 16px rgba(18, 59, 53, 0.3);
+  box-shadow: 0 6px 16px rgba(11, 37, 64, 0.28);
 }
 .ant-image-img {
   transition: filter 200ms ease, transform 200ms ease;
@@ -51,3 +69,36 @@ body{font-family:inherit}
 [dir='rtl'] body,[dir='rtl'] .ant-btn,[dir='rtl'] .ant-input{font-family:Cairo,system-ui,sans-serif}
 [dir='rtl'] .anticon-menu,[dir='rtl'] .rtl-flip{transform:scaleX(-1)}
 .dark .bg-white{background:var(--c-surface)!important}
+
+/* ---- Surfaces: sidebar, header and content all sit on the same tokens ---- */
+.ant-layout-sider,
+.ant-layout-header{background:var(--c-surface)!important}
+.ant-layout-sider{border-inline-end:1px solid var(--c-border)}
+.ant-layout-header{border-bottom:1px solid var(--c-border);height:64px;line-height:64px}
+
+/* Sidebar menu: flat, transparent, with a soft selected pill */
+.ant-menu-light.ant-menu-inline,.ant-menu.ant-menu-inline{background:transparent!important;border:0!important}
+.ant-menu-inline .ant-menu-item{
+  color:var(--c-muted);
+  border-radius:10px;
+  margin-inline:8px;
+  width:calc(100% - 16px);
+  height:42px;
+  line-height:42px;
+}
+.ant-menu-inline .ant-menu-item:hover{color:var(--c-charcoal);background:var(--c-primary-soft)}
+.ant-menu-inline .ant-menu-item-selected{
+  background:var(--c-primary-soft)!important;
+  color:var(--c-primary)!important;
+  font-weight:600;
+}
+.dark .ant-menu-inline .ant-menu-item-selected{color:#8FE0D1!important}
+
+/* Cards: one radius, one border colour, no stray shadows */
+.ant-card{border-radius:14px;border-color:var(--c-border)}
+.ant-card-hoverable:hover{border-color:var(--c-border-strong)}
+.dark .ant-card{box-shadow:none}
+.dark .ant-table-thead>tr>th{background:#0C1F36!important;color:var(--c-muted)!important;border-bottom-color:var(--c-border)!important}
+.ant-table-thead>tr>th{background:var(--c-primary-soft)!important;color:var(--c-muted)!important}
+.dark .ant-table-tbody>tr>td{border-bottom-color:var(--c-border)}
+.dark .ant-modal-content,.dark .ant-drawer-content{background:var(--c-surface)}

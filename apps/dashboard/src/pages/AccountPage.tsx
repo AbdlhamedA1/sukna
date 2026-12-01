@@ -5,6 +5,7 @@ import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { clearSessionUser, selectCurrentUser } from '../features/auth/authSlice';
 import { displayName } from '../components/AdminLayout';
 import { apiSlice } from '../services/apiSlice';
+import { useT } from '../lib/i18n';
 import {
   useChangePasswordMutation,
   useUpdateProfileMutation,
@@ -20,6 +21,7 @@ interface PasswordForm {
 }
 
 export function AccountPage() {
+  const t = useT();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const storeUser = useAppSelector(selectCurrentUser);
@@ -44,53 +46,53 @@ export function AccountPage() {
       await leave('Password changed. Please sign in again.');
     } catch (error) {
       message.error(
-        (error as { data?: { message?: string } })?.data?.message ?? 'Could not change password.',
+        (error as { data?: { message?: string } })?.data?.message ?? t('Could not change password.'),
       );
     }
   }
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
-      <Title level={3} className="!mb-1 !text-brand-primary">Account</Title>
+      <Title level={3} className="!mb-1 !text-brand-primary">{t('Account')}</Title>
       <p className="mb-6 text-sm text-brand-muted">{displayName(user)}</p>
-      <Card title="Display name" className="mb-4 border-brand-border">
+      <Card title={t('Display name')} className="mb-4 border-brand-border">
         <Form layout="vertical" initialValues={{ fullName: user?.fullName }} key={user?.fullName} requiredMark={false}
           onFinish={async (v: { fullName: string }) => {
             try {
               await updateProfile({ fullName: v.fullName }).unwrap();
-              message.success('Name saved.');
+              message.success(t('Name saved.'));
             } catch {
-              message.error('Could not save the name.');
+              message.error(t('Could not save the name.'));
             }
           }}>
-          <Form.Item name="fullName" label="Name shown in the dashboard" extra="Your email is still what you sign in with." rules={[{ required: true }, { min: 3 }]}>
+          <Form.Item name="fullName" label={t('Name shown in the dashboard')} extra={t('Your email is still what you sign in with.')} rules={[{ required: true }, { min: 3 }]}>
             <Input />
           </Form.Item>
-          <Button type="primary" htmlType="submit" loading={saving}>Save name</Button>
+          <Button type="primary" htmlType="submit" loading={saving}>{t('Save name')}</Button>
         </Form>
       </Card>
-      <Card title="Change password" className="border-brand-border">
+      <Card title={t('Change password')} className="border-brand-border">
             <Form<PasswordForm> form={form} layout="vertical" onFinish={onChangePassword} requiredMark={false}>
-              <Form.Item name="currentPassword" label="Current password" rules={[{ required: true }]}>
+              <Form.Item name="currentPassword" label={t('Current password')} rules={[{ required: true }]}>
                 <Input.Password autoComplete="current-password" />
               </Form.Item>
               <Form.Item
                 name="newPassword"
-                label="New password"
-                extra="At least 8 characters with upper case, lower case and a number."
+                label={t('New password')}
+                extra={t('At least 8 characters with upper case, lower case and a number.')}
                 rules={[
                   { required: true },
                   { min: 8 },
-                  { pattern: /[a-z]/, message: 'Needs a lowercase letter.' },
-                  { pattern: /[A-Z]/, message: 'Needs an uppercase letter.' },
-                  { pattern: /[0-9]/, message: 'Needs a number.' },
+                  { pattern: /[a-z]/, message: t('Needs a lowercase letter.') },
+                  { pattern: /[A-Z]/, message: t('Needs an uppercase letter.') },
+                  { pattern: /[0-9]/, message: t('Needs a number.') },
                 ]}
               >
                 <Input.Password autoComplete="new-password" />
               </Form.Item>
               <Form.Item
                 name="confirmNewPassword"
-                label="Confirm new password"
+                label={t('Confirm new password')}
                 dependencies={['newPassword']}
                 rules={[
                   { required: true },
@@ -105,7 +107,7 @@ export function AccountPage() {
                 <Input.Password autoComplete="new-password" />
               </Form.Item>
               <Button type="primary" htmlType="submit" loading={changing}>
-                Update password
+                {t('Update password')}
               </Button>
             </Form>
           </Card>

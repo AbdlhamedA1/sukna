@@ -52,9 +52,9 @@ export function AnalyticsPage() {
   const { data, isLoading } = useGetVisitAnalyticsQuery(days);
   const num = (n: number) => n.toLocaleString(lang === 'ar' ? 'ar-EG' : 'en-US');
   const hasData = (data?.total ?? 0) > 0;
-  const bar = dark ? '#6FCFB8' : '#123B35';
-  const grid = dark ? '#2B3633' : '#E5E2DA';
-  const text = dark ? '#A4AFAA' : '#5A6460';
+  const bar = dark ? '#63C7B5' : '#0B2540';
+  const grid = dark ? '#1F3B57' : '#DDE5EC';
+  const text = dark ? '#9CB0C4' : '#4E6478';
 
   return (
     <main className="mx-auto w-[95%] max-w-container px-4 py-8">

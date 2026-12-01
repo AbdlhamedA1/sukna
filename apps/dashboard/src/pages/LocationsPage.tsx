@@ -19,11 +19,13 @@ import {
   useUpdateLocationMutation,
   type LocationItem,
 } from '../services/locationsApi';
+import { useLabel, useT } from '../lib/i18n';
+import { usePrefs } from '../components/AppProviders';
 
 const TYPE_LABEL: Record<LocationItem['type'], string> = {
-  governorate: 'Governorate',
-  city: 'City',
-  area: 'Area',
+  governorate: 'governorate',
+  city: 'city',
+  area: 'area',
 };
 
 const PARENT_TYPE: Record<LocationItem['type'], LocationItem['type'] | null> = {
@@ -33,6 +35,9 @@ const PARENT_TYPE: Record<LocationItem['type'], LocationItem['type'] | null> = {
 };
 
 export function LocationsPage() {
+  const t = useT();
+  const label = useLabel();
+  const { lang } = usePrefs();
   const { message } = AntApp.useApp();
   const { data: locations = [], isLoading } = useGetAdminLocationsQuery();
   const [createLocation, { isLoading: creating }] = useCreateLocationMutation();
@@ -84,12 +89,12 @@ export function LocationsPage() {
         parentId: values.parentId ?? null,
         displayOrder: values.displayOrder ?? 0,
       }).unwrap();
-      message.success(`${TYPE_LABEL[values.type]} created.`);
+      message.success(`${t('Created')} ${label(TYPE_LABEL[values.type])}.`);
       setModalOpen(false);
       form.resetFields();
     } catch (err) {
       const msg =
-        (err as { data?: { message?: string } })?.data?.message ?? 'Could not create location.';
+        (err as { data?: { message?: string } })?.data?.message ?? t('Could not create location.');
       message.error(msg);
     }
   }
@@ -98,13 +103,13 @@ export function LocationsPage() {
     <main className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand-primary">Locations</h1>
+          <h1 className="text-2xl font-bold text-brand-primary">{t('Locations')}</h1>
           <p className="text-sm text-brand-muted">
             Manage the governorate, city, and area hierarchy shown in public search filters.
           </p>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
-          Add location
+          {t('Add location')}
         </Button>
       </div>
 
@@ -118,7 +123,7 @@ export function LocationsPage() {
           rowClassName={(r) => (r.type === 'governorate' ? 'bg-brand-primary-soft/60' : '')}
           columns={[
             {
-              title: 'Name (EN)',
+              title: t('Name'),
               dataIndex: 'nameEn',
               key: 'nameEn',
               render: (_: string, r) => (
@@ -135,7 +140,7 @@ export function LocationsPage() {
                           : 'text-brand-ink'
                     }
                   >
-                    {r.nameEn}
+                    {lang === 'ar' ? r.nameAr || r.nameEn : r.nameEn}
                   </span>
                   {r.childCount > 0 ? (
                     <span className="ml-2 text-xs text-brand-muted">({r.childCount})</span>
@@ -144,7 +149,7 @@ export function LocationsPage() {
               ),
             },
             {
-              title: 'Name (AR)',
+              title: t('Name (AR)'),
               dataIndex: 'nameAr',
               key: 'nameAr',
               width: 200,
@@ -156,7 +161,7 @@ export function LocationsPage() {
               ),
             },
             {
-              title: 'Type',
+              title: t('Type'),
               dataIndex: 'type',
               key: 'type',
               width: 140,
@@ -165,19 +170,19 @@ export function LocationsPage() {
                   className="m-0 min-w-[96px] text-center"
                   color={type === 'governorate' ? 'blue' : type === 'city' ? 'cyan' : 'default'}
                 >
-                  {TYPE_LABEL[type]}
+                  {label(TYPE_LABEL[type])}
                 </Tag>
               ),
             },
             {
-              title: 'Order',
+              title: t('Order'),
               dataIndex: 'displayOrder',
               key: 'displayOrder',
               width: 90,
               align: 'center',
             },
             {
-              title: 'Active',
+              title: t('Active'),
               dataIndex: 'isActive',
               key: 'isActive',
               width: 100,
@@ -187,7 +192,7 @@ export function LocationsPage() {
                   checked={isActive}
                   onChange={async (checked) => {
                     await updateLocation({ id: row._id, isActive: checked });
-                    message.success(checked ? 'Activated.' : 'Deactivated.');
+                    message.success(checked ? t('Activated.') : t('Deactivated.'));
                   }}
                 />
               ),
@@ -197,52 +202,52 @@ export function LocationsPage() {
       </div>
 
       <Modal
-        title="Add location"
+        title={t('Add location')}
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onOk={() => form.submit()}
         confirmLoading={creating}
-        okText="Create"
+        okText={t('Create')}
         destroyOnHidden
       >
         <Form form={form} layout="vertical" onFinish={handleCreate} className="pt-2">
           <Form.Item
             name="type"
-            label="Tier"
-            rules={[{ required: true, message: 'Pick a tier.' }]}
+            label={t('Tier')}
+            rules={[{ required: true, message: t('Pick a tier.') }]}
           >
             <Select
               options={(['governorate', 'city', 'area'] as const).map((t) => ({
                 value: t,
-                label: TYPE_LABEL[t],
+                label: label(TYPE_LABEL[t]),
               }))}
-              placeholder="Governorate, city, or area"
+              placeholder={t('Governorate, city, or area')}
             />
           </Form.Item>
           {watchType && PARENT_TYPE[watchType] ? (
             <Form.Item
               name="parentId"
-              label={`Parent ${TYPE_LABEL[PARENT_TYPE[watchType]!]}`}
-              rules={[{ required: true, message: 'Pick a parent.' }]}
+              label={`${t('Parent')} ${label(TYPE_LABEL[PARENT_TYPE[watchType]!])}`}
+              rules={[{ required: true, message: t('Pick a parent.') }]}
             >
-              <Select options={parentOptions} placeholder="Select parent" showSearch />
+              <Select options={parentOptions} placeholder={t('Select parent')} showSearch />
             </Form.Item>
           ) : null}
           <Form.Item
             name="nameEn"
-            label="Name (English)"
-            rules={[{ required: true, min: 2, message: 'At least 2 characters.' }]}
+            label={t('Name (English)')}
+            rules={[{ required: true, min: 2, message: t('At least 2 characters.') }]}
           >
             <Input placeholder="Qena" />
           </Form.Item>
           <Form.Item
             name="nameAr"
-            label="Name (Arabic)"
-            rules={[{ required: true, min: 2, message: 'At least 2 characters.' }]}
+            label={t('Name (Arabic)')}
+            rules={[{ required: true, min: 2, message: t('At least 2 characters.') }]}
           >
             <Input placeholder="قنا" dir="rtl" />
           </Form.Item>
-          <Form.Item name="displayOrder" label="Display order" initialValue={0}>
+          <Form.Item name="displayOrder" label={t('Display order')} initialValue={0}>
             <InputNumber min={0} max={10000} className="w-full" />
           </Form.Item>
         </Form>

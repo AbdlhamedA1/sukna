@@ -1,9 +1,10 @@
 import { PlusOutlined } from '@ant-design/icons';
 import { App as AntApp, Button, Form, Input, InputNumber, Modal, Popconfirm, Select, Table, Tag } from 'antd';
-import dayjs from 'dayjs';
 import { useState } from 'react';
 
 import { useGetAdminApartmentsQuery } from '../services/apartmentsApi';
+import { useFmt, useLabel, useT } from '../lib/i18n';
+import { usePrefs } from '../components/AppProviders';
 import {
   errMsg,
   useAssignOrderApartmentMutation,
@@ -16,9 +17,12 @@ import {
 } from '../services/adminApi';
 
 const COLOR = { pending: 'orange', active: 'green', expired: 'default', cancelled: 'red' } as const;
-const fmt = (d: string | null) => (d ? dayjs(d).format('DD MMM YYYY') : '-');
 
 export function OrdersPage() {
+  const t = useT();
+  const label = useLabel();
+  const { lang } = usePrefs();
+  const fmt = useFmt().date;
   const { message } = AntApp.useApp();
   const { data: orders = [], isLoading } = useGetOrdersQuery();
   const { data: packages = [] } = useGetPackagesQuery();
@@ -37,11 +41,11 @@ export function OrdersPage() {
   async function onCreate(v: { apartmentId: string; packageId: string }) {
     try {
       await createOrder(v).unwrap();
-      message.success('Order created with the current package price.');
+      message.success(t('Order created with the current package price.'));
       setNewOpen(false);
       newForm.resetFields();
     } catch (e) {
-      message.error(errMsg(e, 'Could not create the order.'));
+      message.error(errMsg(e, t('Could not create the order.')));
     }
   }
 
@@ -49,10 +53,10 @@ export function OrdersPage() {
     if (!assigningOrder) return;
     try {
       await assignApartment({ id: assigningOrder._id, apartmentId: v.apartmentId }).unwrap();
-      message.success('Property assigned. You can settle the order now.');
+      message.success(t('Property assigned. You can settle the order now.'));
       setAssigningOrder(null);
     } catch (e) {
-      message.error(errMsg(e, 'Could not assign the property.'));
+      message.error(errMsg(e, t('Could not assign the property.')));
     }
   }
 
@@ -60,10 +64,10 @@ export function OrdersPage() {
     if (!paying) return;
     try {
       await settle({ id: paying._id, ...v }).unwrap();
-      message.success('Payment recorded. The ad is now active.');
+      message.success(t('Payment recorded. The ad is now active.'));
       setPaying(null);
     } catch (e) {
-      message.error(errMsg(e, 'Could not record the payment.'));
+      message.error(errMsg(e, t('Could not record the payment.')));
     }
   }
 
@@ -71,11 +75,11 @@ export function OrdersPage() {
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-brand-primary">Advertising orders</h1>
-          <p className="text-sm text-brand-muted">Create an order, then settle it once the money arrives.</p>
+          <h1 className="text-2xl font-bold text-brand-primary">{t('Advertising orders')}</h1>
+          <p className="text-sm text-brand-muted">{t('Create an order, then settle it once the money arrives.')}</p>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setNewOpen(true)}>
-          New order
+          {t('New order')}
         </Button>
       </div>
       <Table
@@ -85,14 +89,14 @@ export function OrdersPage() {
         scroll={{ x: 800 }}
         columns={[
           {
-            title: 'Apartment',
+            title: t('Apartment'),
             render: (_, o: OrderItem) =>
               typeof o.apartmentId === 'string'
                 ? o.apartmentId
-                : (o.apartmentId?.title ?? <Tag color="orange">Not assigned</Tag>),
+                : (o.apartmentId?.title ?? <Tag color="orange">{t('Not assigned')}</Tag>),
           },
           {
-            title: 'Owner',
+            title: t('Owner'),
             render: (_, o: OrderItem) =>
               o.ownerName ? (
                 <span>
@@ -104,11 +108,11 @@ export function OrdersPage() {
                 '-'
               ),
           },
-          { title: 'Package', render: (_, o: OrderItem) => o.packageSnapshot.nameEn },
-          { title: 'Price (EGP)', render: (_, o: OrderItem) => o.packageSnapshot.price },
-          { title: 'Status', render: (_, o: OrderItem) => <Tag color={COLOR[o.orderStatus]}>{o.orderStatus}</Tag> },
-          { title: 'Starts', render: (_, o: OrderItem) => fmt(o.startDate) },
-          { title: 'Ends', render: (_, o: OrderItem) => fmt(o.endDate) },
+          { title: t('Package'), render: (_, o: OrderItem) => (lang === 'ar' && (o.packageSnapshot as { nameAr?: string }).nameAr ? (o.packageSnapshot as { nameAr?: string }).nameAr : o.packageSnapshot.nameEn) },
+          { title: t('Price (EGP)'), render: (_, o: OrderItem) => o.packageSnapshot.price },
+          { title: t('Status'), render: (_, o: OrderItem) => <Tag color={COLOR[o.orderStatus]}>{label(o.orderStatus)}</Tag> },
+          { title: t('Starts'), render: (_, o: OrderItem) => fmt(o.startDate) },
+          { title: t('Ends'), render: (_, o: OrderItem) => fmt(o.endDate) },
           {
             title: '',
             render: (_, o: OrderItem) =>
@@ -122,15 +126,15 @@ export function OrdersPage() {
                         payForm.setFieldsValue({ amountPaid: o.packageSnapshot.price, paymentMethod: 'instapay' });
                       }}
                     >
-                      Settle
+                      {t('Settle')}
                     </Button>
                   ) : (
                     <Button type="primary" onClick={() => setAssigningOrder(o)}>
-                      Assign property
+                      {t('Assign property')}
                     </Button>
                   )}
-                  <Popconfirm title="Cancel this order?" onConfirm={() => cancelOrder(o._id)}>
-                    <Button danger>Cancel</Button>
+                  <Popconfirm title={t('Cancel this order?')} onConfirm={() => cancelOrder(o._id)}>
+                    <Button danger>{t('Cancel')}</Button>
                   </Popconfirm>
                 </div>
               ) : null,
@@ -140,31 +144,31 @@ export function OrdersPage() {
           rowExpandable: (o) => !!o.payment,
           expandedRowRender: (o) => (
             <div className="text-sm">
-              Paid {o.payment?.amountPaid} EGP via {o.payment?.paymentMethod.replace('_', ' ')} on {fmt(o.payment?.paidAt ?? null)}
-              {o.payment?.externalTransactionRef ? `, ref ${o.payment.externalTransactionRef}` : ''}
+              {t('Paid')} {o.payment?.amountPaid} {t('EGP')} {t('via')} {label(o.payment?.paymentMethod)} {t('on')} {fmt(o.payment?.paidAt ?? null)}
+              {o.payment?.externalTransactionRef ? `, ${t('ref')} ${o.payment.externalTransactionRef}` : ''}
             </div>
           ),
         }}
       />
 
-      <Modal title="New order" open={newOpen} onCancel={() => setNewOpen(false)} onOk={() => newForm.submit()} confirmLoading={creating} okText="Create" destroyOnClose>
+      <Modal title={t('New order')} open={newOpen} onCancel={() => setNewOpen(false)} onOk={() => newForm.submit()} confirmLoading={creating} okText={t('Create')} destroyOnClose>
         <Form form={newForm} layout="vertical" onFinish={onCreate} requiredMark={false}>
-          <Form.Item name="apartmentId" label="Apartment" rules={[{ required: true }]}>
+          <Form.Item name="apartmentId" label={t('Apartment')} rules={[{ required: true }]}>
             <Select showSearch optionFilterProp="label" options={apartments.filter((a) => a.listingStatus === 'published').map((a) => ({ value: a._id, label: a.title }))} />
           </Form.Item>
-          <Form.Item name="packageId" label="Package" rules={[{ required: true }]}>
-            <Select options={packages.filter((p) => p.isActive).map((p) => ({ value: p._id, label: `${p.nameEn} - ${p.price} EGP${p.durationDays ? ` / ${p.durationDays} days` : ''}` }))} />
+          <Form.Item name="packageId" label={t('Package')} rules={[{ required: true }]}>
+            <Select options={packages.filter((p) => p.isActive).map((p) => ({ value: p._id, label: `${lang === 'ar' ? (p as { nameAr?: string }).nameAr ?? p.nameEn : p.nameEn} - ${p.price} ${t('EGP')}${p.durationDays ? ` / ${p.durationDays} ${t('days')}` : ''}` }))} />
           </Form.Item>
         </Form>
       </Modal>
 
       <Modal
-        title="Assign property"
+        title={t('Assign property')}
         open={!!assigningOrder}
         onCancel={() => setAssigningOrder(null)}
         onOk={() => assignForm.submit()}
         confirmLoading={assigning}
-        okText="Assign"
+        okText={t('Assign')}
         destroyOnClose
       >
         <p className="mb-3 text-sm text-brand-muted">
@@ -172,7 +176,7 @@ export function OrdersPage() {
           Pick the apartment this order belongs to, then settle it when the payment arrives.
         </p>
         <Form form={assignForm} layout="vertical" onFinish={onAssign} requiredMark={false}>
-          <Form.Item name="apartmentId" label="Apartment" rules={[{ required: true }]}>
+          <Form.Item name="apartmentId" label={t('Apartment')} rules={[{ required: true }]}>
             <Select
               showSearch
               optionFilterProp="label"
@@ -182,23 +186,23 @@ export function OrdersPage() {
         </Form>
       </Modal>
 
-      <Modal title="Settle payment" open={!!paying} onCancel={() => setPaying(null)} onOk={() => payForm.submit()} confirmLoading={settling} okText="Record payment" destroyOnClose>
+      <Modal title={t('Settle payment')} open={!!paying} onCancel={() => setPaying(null)} onOk={() => payForm.submit()} confirmLoading={settling} okText={t('Record payment')} destroyOnClose>
         <p className="mb-3 text-sm text-brand-muted">
           The amount must equal the order price ({paying?.packageSnapshot.price} EGP).
         </p>
         <Form form={payForm} layout="vertical" onFinish={onSettle} requiredMark={false}>
-          <Form.Item name="amountPaid" label="Amount (EGP)" rules={[{ required: true }]}>
+          <Form.Item name="amountPaid" label={t('Amount (EGP)')} rules={[{ required: true }]}>
             <InputNumber min={0} className="!w-full" />
           </Form.Item>
-          <Form.Item name="paymentMethod" label="Method" rules={[{ required: true }]}>
+          <Form.Item name="paymentMethod" label={t('Method')} rules={[{ required: true }]}>
             <Select options={[
-              { value: 'instapay', label: 'InstaPay' },
-              { value: 'vodafone_cash', label: 'Vodafone Cash' },
-              { value: 'bank_transfer', label: 'Bank transfer' },
-              { value: 'cash', label: 'Cash' },
+              { value: 'instapay', label: t('InstaPay') },
+              { value: 'vodafone_cash', label: t('Vodafone Cash') },
+              { value: 'bank_transfer', label: t('Bank transfer') },
+              { value: 'cash', label: t('Cash') },
             ]} />
           </Form.Item>
-          <Form.Item name="externalTransactionRef" label="Receipt reference">
+          <Form.Item name="externalTransactionRef" label={t('Receipt reference')}>
             <Input maxLength={100} />
           </Form.Item>
         </Form>

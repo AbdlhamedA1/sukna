@@ -19,8 +19,10 @@ import {
   type BuildingItem,
 } from '../services/buildingsApi';
 import { useGetAdminLocationsQuery } from '../services/locationsApi';
+import { useT } from '../lib/i18n';
 
 export function BuildingsPage() {
+  const t = useT();
   const { message } = AntApp.useApp();
   const { data: buildings = [], isLoading } = useGetAdminBuildingsQuery();
   const { data: locations = [] } = useGetAdminLocationsQuery();
@@ -63,13 +65,13 @@ export function BuildingsPage() {
       setModalOpen(false);
       form.resetFields();
     } catch {
-      message.error('Could not create the building. Check the fields.');
+      message.error(t('Could not create the building. Check the fields.'));
     }
   }
 
   const columns = [
     {
-      title: 'Building',
+      title: t('Building'),
       key: 'name',
       render: (_: unknown, b: BuildingItem) => (
         <div className="flex items-center gap-3">
@@ -82,19 +84,19 @@ export function BuildingsPage() {
       ),
     },
     {
-      title: 'Location',
+      title: t('Location'),
       key: 'location',
       render: (_: unknown, b: BuildingItem) =>
         [b.areaId?.nameEn, b.cityId?.nameEn, b.governorateId?.nameEn].filter(Boolean).join(', '),
     },
     {
-      title: 'Status',
+      title: t('Status'),
       key: 'status',
       render: (_: unknown, b: BuildingItem) =>
-        b.isArchived ? <Tag color="orange">Archived</Tag> : <Tag color="green">Active</Tag>,
+        b.isArchived ? <Tag color="orange">{t('Archived')}</Tag> : <Tag color="green">{t('Active')}</Tag>,
     },
     {
-      title: 'Actions',
+      title: t('Actions'),
       key: 'actions',
       render: (_: unknown, b: BuildingItem) => (
         <div className="flex gap-2">
@@ -104,24 +106,24 @@ export function BuildingsPage() {
               onClick={() =>
                 archiveBuilding(b._id)
                   .unwrap()
-                  .then(() => message.success('Building archived.'))
-                  .catch(() => message.error('Archive failed.'))
+                  .then(() => message.success(t('Building archived.')))
+                  .catch(() => message.error(t('Archive failed.')))
               }
             >
-              Archive
+              {t('Archive')}
             </Button>
           )}
           <Popconfirm
-            title="Delete this building? It must have no apartments."
+            title={t('Delete this building? It must have no apartments.')}
             onConfirm={() =>
               deleteBuilding(b._id)
                 .unwrap()
-                .then(() => message.success('Building deleted.'))
-                .catch(() => message.error('Delete failed (apartments may be attached).'))
+                .then(() => message.success(t('Building deleted.')))
+                .catch(() => message.error(t('Delete failed (apartments may be attached).')))
             }
           >
             <Button size="small" danger>
-              Delete
+              {t('Delete')}
             </Button>
           </Popconfirm>
         </div>
@@ -132,9 +134,9 @@ export function BuildingsPage() {
   return (
     <main className="mx-auto min-h-screen w-[95%] max-w-container px-4 py-8">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-brand-primary">Buildings</h1>
+        <h1 className="text-2xl font-bold text-brand-primary">{t('Buildings')}</h1>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
-          Add building
+          {t('Add building')}
         </Button>
       </div>
       <Table
@@ -147,66 +149,66 @@ export function BuildingsPage() {
       />
 
       <Modal
-        title="Add building"
+        title={t('Add building')}
         open={modalOpen}
         onCancel={() => setModalOpen(false)}
         onOk={() => form.submit()}
         confirmLoading={creating}
-        okText="Create"
+        okText={t('Create')}
         destroyOnClose
       >
         <Form form={form} layout="vertical" onFinish={onCreate} preserve={false}>
-          <Form.Item name="name" label="Name" rules={[{ required: true, min: 3 }]}>
+          <Form.Item name="name" label={t('Name')} rules={[{ required: true, min: 3 }]}>
             <Input placeholder="Al-Safa Tower 3" />
           </Form.Item>
-          <Form.Item name="nameAr" label="Name in Arabic (optional)">
+          <Form.Item name="nameAr" label={t('Name in Arabic (optional)')}>
             <Input dir="rtl" />
           </Form.Item>
-          <Form.Item name="description" label="Description">
+          <Form.Item name="description" label={t('Description')}>
             <Input.TextArea rows={2} maxLength={1000} />
           </Form.Item>
           <Form.Item
             name="mainImage"
-            label="Main image URL"
+            label={t('Main image URL')}
             rules={[{ required: true, type: 'url' }]}
           >
             <Input placeholder="https://..." />
           </Form.Item>
-          <Form.Item name="governorateId" label="Governorate" rules={[{ required: true }]}>
+          <Form.Item name="governorateId" label={t('Governorate')} rules={[{ required: true }]}>
             <Select
               options={govs.map((g) => ({ value: g._id, label: g.nameEn }))}
               onChange={() => form.setFieldsValue({ cityId: undefined, areaId: undefined })}
-              placeholder="Select governorate"
+              placeholder={t('Select governorate')}
             />
           </Form.Item>
-          <Form.Item name="cityId" label="City" rules={[{ required: true }]}>
+          <Form.Item name="cityId" label={t('City')} rules={[{ required: true }]}>
             <Select
               options={cities.map((c) => ({ value: c._id, label: c.nameEn }))}
               onChange={() => form.setFieldsValue({ areaId: undefined })}
-              placeholder="Select city"
+              placeholder={t('Select city')}
               disabled={!watchGov}
             />
           </Form.Item>
-          <Form.Item name="areaId" label="Area" rules={[{ required: true }]}>
+          <Form.Item name="areaId" label={t('Area')} rules={[{ required: true }]}>
             <Select
               options={areas.map((a) => ({ value: a._id, label: a.nameEn }))}
-              placeholder="Select area"
+              placeholder={t('Select area')}
               disabled={!watchCity}
             />
           </Form.Item>
           <Form.Item
             name="streetAddress"
-            label="Street address"
+            label={t('Street address')}
             rules={[{ required: true, min: 5 }]}
           >
             <Input />
           </Form.Item>
-          <Form.Item name="streetAddressAr" label="Street address in Arabic (optional)">
+          <Form.Item name="streetAddressAr" label={t('Street address in Arabic (optional)')}>
             <Input dir="rtl" />
           </Form.Item>
           <Form.Item
             name="googleMapsUrl"
-            label="Google Maps URL"
+            label={t('Google Maps URL')}
             rules={[{ required: true, type: 'url' }]}
           >
             <Input placeholder="https://maps.google.com/..." />

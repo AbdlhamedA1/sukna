@@ -22,13 +22,9 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../app/hooks';
 import { clearSessionUser } from '../features/auth/authSlice';
 import { usePrefs } from './AppProviders';
+import { useT } from '../lib/i18n';
 import { apiSlice } from '../services/apiSlice';
 import { useLogoutMutation, useMeQuery } from '../services/authApi';
-
-const AR_LABELS: Record<string, string> = {
-  Overview: 'نظرة عامة', Buildings: 'المباني', Apartments: 'الشقق', Locations: 'المواقع', Landmarks: 'المعالم',
-  Analytics: 'التحليلات', Packages: 'الباقات', Orders: 'الطلبات', Users: 'المستخدمون', 'Audit log': 'سجل المراجعة', Account: 'الحساب',
-};
 
 const ITEMS = [
   { key: '/', icon: <DashboardOutlined />, label: 'Overview' },
@@ -59,8 +55,9 @@ export function AdminLayout() {
   const screens = Grid.useBreakpoint();
   const desktop = !!screens.lg;
   const [open, setOpen] = useState(false);
-  const { lang, theme, toggleLang, toggleTheme } = usePrefs();
+  const { lang, toggleLang, toggleTheme } = usePrefs();
   const rtl = lang === 'ar';
+  const t = useT();
 
   const selected = ITEMS.filter((i) => i.key === '/' ? pathname === '/' : pathname.startsWith(i.key)).map((i) => i.key);
 
@@ -70,7 +67,7 @@ export function AdminLayout() {
     } finally {
       dispatch(clearSessionUser());
       dispatch(apiSlice.util.resetApiState());
-      message.success('Logged out.');
+      message.success(t('Logged out.'));
       navigate('/login', { replace: true });
     }
   }
@@ -79,7 +76,7 @@ export function AdminLayout() {
     <Menu
       mode="inline"
       selectedKeys={selected}
-      items={ITEMS.map((i) => ({ ...i, label: rtl ? AR_LABELS[i.label] : i.label }))}
+      items={ITEMS.map((i) => ({ ...i, label: t(i.label) }))}
       onClick={({ key }) => {
         navigate(key);
         setOpen(false);
@@ -91,7 +88,7 @@ export function AdminLayout() {
   return (
     <Layout className="min-h-screen">
       {desktop && (
-        <Layout.Sider width={230} theme={theme} className="!sticky top-0 h-screen border-e border-brand-border">
+        <Layout.Sider width={230} theme="light" className="!sticky top-0 h-screen !bg-brand-surface border-e border-brand-border">
           <div className="px-5 py-5"><img src="/logo-header.png" alt="SUKNA Admin" className="h-11 w-auto" /></div>
           {menu}
         </Layout.Sider>
@@ -109,7 +106,7 @@ export function AdminLayout() {
             <Button aria-label="Language" icon={<GlobalOutlined />} onClick={toggleLang}>{rtl ? 'EN' : 'عربي'}</Button>
             <Button aria-label="Theme" icon={<BulbOutlined />} onClick={toggleTheme} />
             <Button danger icon={<LogoutOutlined />} loading={isLoading} onClick={onLogout}>
-              {rtl ? 'تسجيل الخروج' : 'Log out'}
+              {t('Log out')}
             </Button>
           </div>
         </Layout.Header>
