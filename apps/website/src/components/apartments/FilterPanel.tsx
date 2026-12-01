@@ -112,7 +112,7 @@ function PriceSlider({
           />
         </div>
       ) : null}
-      <div className="flex justify-between text-sm font-semibold text-brand-primary">
+      <div dir="ltr" className="flex justify-between text-sm font-semibold text-brand-primary">
         <span>{num(value[0])}</span>
         <span>{num(value[1])}</span>
       </div>
