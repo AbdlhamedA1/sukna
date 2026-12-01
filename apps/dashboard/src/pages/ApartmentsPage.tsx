@@ -272,7 +272,7 @@ export function ApartmentsPage() {
                 .catch(() => message.error(t('Availability update failed.')))
             }
           >
-            Mark {a.availabilityStatus === 'available' ? t('rented') : t('available')}
+            {a.availabilityStatus === 'available' ? t('Mark rented') : t('Mark available')}
           </Button>
           <Popconfirm
             title={t('Delete this apartment?')}

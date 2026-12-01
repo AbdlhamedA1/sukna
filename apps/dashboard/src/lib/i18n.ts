@@ -298,6 +298,8 @@ export const AR: Record<string, string> = {
   'No expiry': 'بدون انتهاء',
   'EGP': 'ج.م',
   'Created': 'تم الإنشاء',
+  'Mark rented': 'علّم كمؤجَّر',
+  'Mark available': 'علّم كمتاح',
   'Manage the governorate, city, and area hierarchy shown in public search filters.': 'إدارة تسلسل المحافظة والمدينة والمنطقة الظاهر في فلاتر البحث على الموقع.',
   'Renew with': 'تجديد بـ',
   'The period restarts now and the listing is published.': 'المدة تبدأ من الآن ويُنشر الإعلان.',
