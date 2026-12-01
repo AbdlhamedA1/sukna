@@ -61,5 +61,5 @@ export const {
   useForgotPasswordMutation,
   useVerifyResetCodeMutation,
   useResetPasswordMutation,
-  useLoginMutation, useLogoutMutation, useMeQuery, useChangePasswordMutation } =
+  useLoginMutation, useLogoutMutation, useMeQuery, useChangePasswordMutation, useUpdateProfileMutation } =
   authApi;
