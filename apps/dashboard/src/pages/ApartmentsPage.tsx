@@ -159,7 +159,7 @@ export function ApartmentsPage() {
           <div>
             <div className="font-semibold">{a.title}</div>
             <div className="text-xs text-brand-muted">
-              {a.buildingId?.name} - EGP {a.rentalPrice.toLocaleString()}/{a.priceUnit === 'term' ? 'term' : a.priceUnit === 'bed' ? 'bed' : 'mo'}
+              {a.buildingId?.name} - {a.rentalPrice.toLocaleString('en-US')} {t('EGP')}/{a.priceUnit === 'term' ? t('term') : a.priceUnit === 'bed' ? t('bed') : t('mo')}
             </div>
           </div>
         </div>
@@ -170,9 +170,9 @@ export function ApartmentsPage() {
       key: 'specs',
       render: (_: unknown, a: ApartmentAdminItem) =>
         [
-          a.bedrooms ? `${a.bedrooms} bd` : '',
-          a.bathrooms ? `${a.bathrooms} ba` : '',
-          a.floor !== null && a.floor !== undefined ? `floor ${a.floor}` : (a.floorNote ?? ''),
+          a.bedrooms ? `${a.bedrooms} ${t('bd')}` : '',
+          a.bathrooms ? `${a.bathrooms} ${t('ba')}` : '',
+          a.floor !== null && a.floor !== undefined ? `${t('floor')} ${a.floor}` : (a.floorNote ?? ''),
         ]
           .filter(Boolean)
           .join(' / ') || '-',

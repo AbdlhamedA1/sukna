@@ -41,7 +41,7 @@ export function PackagesPage() {
         <div>
           <h1 className="text-2xl font-bold text-brand-primary">{t('Advertising packages')}</h1>
           <p className="text-sm text-brand-muted">
-            Prices here are placeholders until you set real ones. Changing a price never alters existing orders.
+            {t('Prices here are placeholders until you set real ones. Changing a price never alters existing orders.')}
           </p>
         </div>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => openModal('new')}>

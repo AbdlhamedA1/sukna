@@ -298,6 +298,14 @@ export const AR: Record<string, string> = {
   'No expiry': 'بدون انتهاء',
   'EGP': 'ج.م',
   'Created': 'تم الإنشاء',
+  'Prices here are placeholders until you set real ones. Changing a price never alters existing orders.': 'الأسعار هنا مؤقتة لحد ما تحدد أسعارك الحقيقية. تغيير السعر لا يغيّر الطلبات الحالية.',
+  'University gates and other places. Each apartment page shows its distance to the nearest ones. Paste the Google Maps link of the exact gate.': 'بوابات الجامعة والأماكن المهمة. كل صفحة شقة بتعرض المسافة لأقربها. الصق رابط خرائط جوجل للبوابة نفسها.',
+  bd: 'غرفة',
+  ba: 'حمّام',
+  floor: 'دور',
+  term: 'ترم',
+  bed: 'سرير',
+  mo: 'شهر',
   'Parent': 'التابع لـ',
 };
 
