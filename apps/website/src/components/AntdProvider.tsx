@@ -10,7 +10,7 @@ export function AntdProvider({ children }: PropsWithChildren) {
       <ConfigProvider
         theme={{
           token: {
-            colorPrimary: '#E88A35',
+            colorPrimary: '#2A7A71',
             colorText: '#252B28',
             colorBorder: '#E5E2DA',
             borderRadius: 8,

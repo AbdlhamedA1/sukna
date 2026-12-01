@@ -40,7 +40,7 @@ button:not(:disabled):active {
   transform: translateY(0) scale(0.98);
 }
 .ant-btn-primary:not([disabled]):hover {
-  box-shadow: 0 6px 16px rgba(232, 138, 53, 0.35);
+  box-shadow: 0 6px 16px rgba(42, 122, 113, 0.35);
 }
 /* Cards/images that open a detail page */
 a[href] img {
@@ -59,7 +59,7 @@ a[href]:hover img {
 }
 
 /* Accessible focus + brand selection */
-::selection { background: rgba(232, 138, 53, 0.25); }
+::selection { background: rgba(42, 122, 113, 0.22); }
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
