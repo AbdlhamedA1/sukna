@@ -54,6 +54,9 @@ function mapEmbedQuery(url: string, fallback: string): string {
 }
 
 /** Arabic labels for the nearby-place categories stored on listings. */
+/** Distances are stored as "≈ 350 m"; show Arabic units in Arabic mode. */
+const arDistance = (d: string) => d.replace(/\bkm\b/g, 'كم').replace(/\bm\b/g, 'م');
+
 const CATEGORY_AR: Record<string, string> = {
   Supermarket: 'سوبر ماركت',
   Pharmacy: 'صيدلية',
@@ -367,7 +370,7 @@ export default function ApartmentDetailPage() {
                           <span className="text-brand-muted"> &middot; {lang === 'ar' ? (CATEGORY_AR[p.category] ?? p.category) : p.category}</span>
                         ) : null}
                       </span>
-                      <span className="shrink-0 font-semibold text-brand-primary">{p.distance}</span>
+                      <span className="shrink-0 font-semibold text-brand-primary">{lang === 'ar' ? arDistance(p.distance) : p.distance}</span>
                     </li>
                   ))}
                 </ul>
