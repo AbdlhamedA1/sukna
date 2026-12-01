@@ -1,5 +1,6 @@
 import {
   AimOutlined,
+  BarChartOutlined,
   ApartmentOutlined,
   AuditOutlined,
   DashboardOutlined,
@@ -26,7 +27,7 @@ import { useLogoutMutation, useMeQuery } from '../services/authApi';
 
 const AR_LABELS: Record<string, string> = {
   Overview: 'نظرة عامة', Buildings: 'المباني', Apartments: 'الشقق', Locations: 'المواقع', Landmarks: 'المعالم',
-  Packages: 'الباقات', Orders: 'الطلبات', Users: 'المستخدمون', 'Audit log': 'سجل المراجعة', Account: 'الحساب',
+  Analytics: 'التحليلات', Packages: 'الباقات', Orders: 'الطلبات', Users: 'المستخدمون', 'Audit log': 'سجل المراجعة', Account: 'الحساب',
 };
 
 const ITEMS = [
@@ -38,6 +39,7 @@ const ITEMS = [
   { key: '/packages', icon: <GiftOutlined />, label: 'Packages' },
   { key: '/orders', icon: <DollarOutlined />, label: 'Orders' },
   { key: '/users', icon: <TeamOutlined />, label: 'Users' },
+  { key: '/analytics', icon: <BarChartOutlined />, label: 'Analytics' },
   { key: '/audit', icon: <AuditOutlined />, label: 'Audit log' },
   { key: '/account', icon: <UserOutlined />, label: 'Account' },
 ];

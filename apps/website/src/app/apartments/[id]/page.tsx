@@ -75,6 +75,11 @@ export default function ApartmentDetailPage() {
       .finally(() => setLoading(false));
   }, [params.id]);
 
+  // One anonymous visit per visitor per day (the server dedupes; nothing personal is stored).
+  useEffect(() => {
+    apiFetch(`/apartments/${params.id}/view`, { method: 'POST' }).catch(() => undefined);
+  }, [params.id]);
+
   useEffect(() => {
     const id = apartment?.buildingId._id;
     if (!id) return;

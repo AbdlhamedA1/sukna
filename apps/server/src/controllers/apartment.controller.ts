@@ -7,6 +7,9 @@ import { AuditLog } from '../models/AuditLog.js';
 import { AdvertisingOrder } from '../models/AdvertisingOrder.js';
 import { AdvertisingPackage } from '../models/AdvertisingPackage.js';
 import { Building } from '../models/Building.js';
+import { ListingView } from '../models/ListingView.js';
+import { env } from '../config/env.js';
+import { createHash } from 'node:crypto';
 
 const PUBLIC_LISTING = {
   isDeleted: false,
@@ -183,6 +186,35 @@ export async function priceRange(_req: Request, res: Response, next: NextFunctio
     const ranges: Record<string, { min: number; max: number; count: number }> = {};
     for (const r of rows) ranges[r._id] = { min: r.min, max: r.max, count: r.count };
     res.status(200).json({ success: true, data: { ranges } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** Cairo calendar day as YYYY-MM-DD. */
+export function cairoDay(d: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(d);
+}
+
+/** POST /apartments/:id/view - count one anonymous visit per visitor per listing per day. */
+export async function recordView(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!Types.ObjectId.isValid(req.params.id)) return res.status(204).end();
+    const live = await Apartment.exists({ _id: req.params.id, ...PUBLIC_LISTING });
+    if (!live) return res.status(204).end();
+    const day = cairoDay(new Date());
+    const visitor = createHash('sha256')
+      .update(`${req.ip ?? ''}|${req.get('user-agent') ?? ''}|${day}|${env.jwtSecret}`)
+      .digest('hex')
+      .slice(0, 32);
+    await ListingView.updateOne(
+      { apartmentId: req.params.id, day, visitor },
+      { $setOnInsert: { apartmentId: req.params.id, day, visitor } },
+      { upsert: true },
+    ).catch((e: { code?: number }) => {
+      if (e.code !== 11000) throw e; // duplicate = already counted today
+    });
+    res.status(204).end();
   } catch (err) {
     next(err);
   }

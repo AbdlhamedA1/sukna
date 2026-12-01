@@ -7,6 +7,7 @@ import { Apartment } from '../models/Apartment.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { Building } from '../models/Building.js';
 import { Landmark } from '../models/Landmark.js';
+import { ListingView } from '../models/ListingView.js';
 import { coordsFromMapsUrl } from '../utils/geo.js';
 import { PaymentRecord } from '../models/PaymentRecord.js';
 import { User } from '../models/User.js';
@@ -189,6 +190,46 @@ export async function saveLandmark(req: Request, res: Response, next: NextFuncti
     }
     await doc.save();
     res.status(id ? 200 : 201).json({ success: true, data: { landmark: doc } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** GET /admin/analytics/visits?days=7|30 - listing visits per day, top listings, tracking start date. */
+export async function visitAnalytics(req: Request, res: Response, next: NextFunction) {
+  try {
+    const days = req.query.days === '30' ? 30 : 7;
+    const dayFmt = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(d);
+    const list: string[] = [];
+    for (let i = days - 1; i >= 0; i--) list.push(dayFmt(new Date(Date.now() - i * 86400000)));
+    const from = list[0];
+    const [perDay, top, first, total] = await Promise.all([
+      ListingView.aggregate<{ _id: string; count: number }>([
+        { $match: { day: { $gte: from } } },
+        { $group: { _id: '$day', count: { $sum: 1 } } },
+      ]),
+      ListingView.aggregate<{ _id: Types.ObjectId; count: number }>([
+        { $match: { day: { $gte: from } } },
+        { $group: { _id: '$apartmentId', count: { $sum: 1 } } },
+        { $sort: { count: -1 } },
+        { $limit: 10 },
+      ]),
+      ListingView.findOne().sort({ createdAt: 1 }).select('day'),
+      ListingView.countDocuments({ day: { $gte: from } }),
+    ]);
+    const map = new Map(perDay.map((r) => [r._id, r.count]));
+    const titles = await Apartment.find({ _id: { $in: top.map((t) => t._id) } }).select('title');
+    const titleById = new Map(titles.map((a) => [String(a._id), a.title]));
+    res.status(200).json({
+      success: true,
+      data: {
+        days,
+        total,
+        trackingSince: first?.day ?? null,
+        daily: list.map((d) => ({ day: d, count: map.get(d) ?? 0 })),
+        top: top.map((t) => ({ apartmentId: String(t._id), title: titleById.get(String(t._id)) ?? '-', count: t.count })),
+      },
+    });
   } catch (err) {
     next(err);
   }

@@ -10,6 +10,7 @@ export const adminRouter = Router();
 
 adminRouter.use(requireAuth, requireAdmin);
 adminRouter.get('/stats', ctrl.getStats);
+adminRouter.get('/analytics/visits', ctrl.visitAnalytics);
 adminRouter.get('/users', ctrl.listUsers);
 adminRouter.patch(
   '/users/:id/status',

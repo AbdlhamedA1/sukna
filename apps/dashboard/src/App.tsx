@@ -6,6 +6,7 @@ import { AppProviders } from './components/AppProviders';
 import { ProtectedRoute } from './features/auth/RouteGuards';
 import { AdminLayout } from './components/AdminLayout';
 import { AccountPage } from './pages/AccountPage';
+import { AnalyticsPage } from './pages/AnalyticsPage';
 import { AuditPage } from './pages/AuditPage';
 import { OrdersPage } from './pages/OrdersPage';
 import { PackagesPage } from './pages/PackagesPage';
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="/packages" element={<PackagesPage />} />
               <Route path="/orders" element={<OrdersPage />} />
               <Route path="/users" element={<UsersPage />} />
+              <Route path="/analytics" element={<AnalyticsPage />} />
               <Route path="/audit" element={<AuditPage />} />
               <Route path="/account" element={<AccountPage />} />
             </Route>

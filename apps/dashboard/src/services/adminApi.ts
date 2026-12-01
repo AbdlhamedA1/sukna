@@ -84,12 +84,24 @@ interface Pagination {
   pages: number;
 }
 
+export interface VisitAnalytics {
+  days: 7 | 30;
+  total: number;
+  trackingSince: string | null;
+  daily: { day: string; count: number }[];
+  top: { apartmentId: string; title: string; count: number }[];
+}
+
 export const adminApi = apiSlice.injectEndpoints({
   endpoints: (b) => ({
     getStats: b.query<AdminStats, void>({
       query: () => '/admin/stats',
       transformResponse: (r: { data: { stats: AdminStats } }) => r.data.stats,
       providesTags: ['Order', 'Apartment', 'User'],
+    }),
+    getVisitAnalytics: b.query<VisitAnalytics, 7 | 30>({
+      query: (days) => `/admin/analytics/visits?days=${days}`,
+      transformResponse: (r: { data: VisitAnalytics }) => r.data,
     }),
     getPackages: b.query<PackageItem[], void>({
       query: () => '/monetization/packages/admin/all',
@@ -175,6 +187,7 @@ export const adminApi = apiSlice.injectEndpoints({
 
 export const {
   useGetStatsQuery,
+  useGetVisitAnalyticsQuery,
   useGetPackagesQuery,
   useSavePackageMutation,
   useGetOrdersQuery,

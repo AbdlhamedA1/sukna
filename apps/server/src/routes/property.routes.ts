@@ -63,6 +63,7 @@ apartmentRouter.get('/best', apartmentController.bestApartments);
 apartmentRouter.get('/price-range', apartmentController.priceRange);
 apartmentRouter.get('/admin/all', requireAuth, requireAdmin, apartmentController.listApartmentsAdmin);
 apartmentRouter.get('/:id', apartmentController.getApartment);
+apartmentRouter.post('/:id/view', csrfHeaderGuard, apartmentController.recordView);
 apartmentRouter.get(
   '/:id/contact',
   requireAuth,
