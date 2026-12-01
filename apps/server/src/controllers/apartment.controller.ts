@@ -114,6 +114,40 @@ export async function listApartments(req: Request, res: Response, next: NextFunc
   }
 }
 
+/** A listing counts as "just registered" for this many days. */
+const BEST_NEW_DAYS = 7;
+/** Owners on this package price or above are always in the best section. */
+const BEST_MIN_PACKAGE_PRICE = 250;
+
+/** GET /apartments/best - newly registered listings plus listings with an active 250+ package. */
+export async function bestApartments(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const now = new Date();
+    const paid = await AdvertisingOrder.find({
+      apartmentId: { $ne: null },
+      orderStatus: 'active',
+      'packageSnapshot.price': { $gte: BEST_MIN_PACKAGE_PRICE },
+      $or: [{ endDate: null }, { endDate: { $gt: now } }],
+    }).distinct('apartmentId');
+    const since = new Date(now.getTime() - BEST_NEW_DAYS * 24 * 60 * 60 * 1000);
+    const items = await Apartment.find({
+      ...PUBLIC_LISTING,
+      $or: [{ createdAt: { $gte: since } }, { _id: { $in: paid } }],
+    })
+      .select(PUBLIC_PROJECTION)
+      .populate('buildingId', 'name nameAr streetAddress streetAddressAr googleMapsUrl governorateId cityId areaId location')
+      .sort({ createdAt: -1 })
+      .limit(6);
+    const paidSet = new Set(paid.map(String));
+    const apartments = items
+      .map((i) => ({ ...i.toObject(), isFeatured: paidSet.has(String(i._id)) }))
+      .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
+    res.status(200).json({ success: true, data: { apartments } });
+  } catch (err) {
+    next(err);
+  }
+}
+
 /**
  * GET /apartments/price-range - real lowest/highest price among currently listed homes,
  * per price basis ('month' = whole place per month, 'bed' = per bed per month).

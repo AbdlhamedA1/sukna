@@ -1,4 +1,5 @@
 import { ContactOwners } from '../components/landing/ContactOwners';
+import { BestHomes } from '../components/landing/BestHomes';
 import { FeaturedHomes } from '../components/landing/FeaturedHomes';
 import { Footer } from '../components/landing/Footer';
 import { Hero } from '../components/landing/Hero';
@@ -11,6 +12,7 @@ export default function HomePage() {
   return (
     <main className="flex min-h-screen flex-col bg-white">
       <Hero />
+      <BestHomes />
       <FeaturedHomes />
       <HowItWorks />
       <WhySukna />

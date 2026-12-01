@@ -58,6 +58,7 @@ buildingRouter.delete(
 
 // ---- Apartments ----
 apartmentRouter.get('/', validateQuery(apartmentQuerySchema), apartmentController.listApartments);
+apartmentRouter.get('/best', apartmentController.bestApartments);
 apartmentRouter.get('/price-range', apartmentController.priceRange);
 apartmentRouter.get('/admin/all', requireAuth, requireAdmin, apartmentController.listApartmentsAdmin);
 apartmentRouter.get('/:id', apartmentController.getApartment);

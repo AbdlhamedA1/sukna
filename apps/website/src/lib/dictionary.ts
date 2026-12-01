@@ -29,6 +29,9 @@ export const EN = {
   'loc.city': 'City',
   'loc.area': 'Area',
 
+  'home.bestLabel': 'Our pick',
+  'home.best': 'The best',
+  'home.bestSub': 'Newly registered homes and listings promoted by their owners.',
   'home.justAdded': 'Just added',
   'home.latest': 'Latest homes',
   'home.browseAll': 'Browse all homes',
@@ -294,6 +297,9 @@ export const AR: Record<Key, string> = {
   'loc.city': 'المدينة',
   'loc.area': 'المنطقة',
 
+  'home.bestLabel': 'اختيارنا',
+  'home.best': 'الأفضل',
+  'home.bestSub': 'شقق مسجّلة حديثًا وإعلانات مميّزة من أصحابها.',
   'home.justAdded': 'أُضيف حديثًا',
   'home.latest': 'أحدث الشقق',
   'home.browseAll': 'تصفّح كل الشقق',
