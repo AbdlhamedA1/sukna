@@ -14,6 +14,7 @@ import { useState } from 'react';
 
 import {
   useCreateApartmentMutation,
+  useUpdateApartmentMutation,
   useDeleteApartmentMutation,
   useGetAdminApartmentsQuery,
   useRenewApartmentMutation,
@@ -38,6 +39,8 @@ export function ApartmentsPage() {
   const { data: apartments = [], isLoading } = useGetAdminApartmentsQuery(statusFilter);
   const { data: buildings = [] } = useGetAdminBuildingsQuery();
   const [createApartment, { isLoading: creating }] = useCreateApartmentMutation();
+  const [updateApartment, { isLoading: updating }] = useUpdateApartmentMutation();
+  const [editing, setEditing] = useState<ApartmentAdminItem | null>(null);
   const { data: allPackages = [] } = useGetPackagesQuery();
   const packages = allPackages.filter((p) => p.isActive);
   const [renewApartment] = useRenewApartmentMutation();
@@ -62,13 +65,44 @@ export function ApartmentsPage() {
     return v === undefined || v === null || v === '' ? null : Number(v);
   }
 
-  async function onCreate(values: Record<string, unknown>) {
+  function openEdit(a: ApartmentAdminItem) {
+    setEditing(a);
+    form.setFieldsValue({
+      buildingId: a.buildingId?._id,
+      packageId: a.packageId?._id ?? undefined,
+      title: a.title,
+      titleAr: a.titleAr ?? '',
+      description: a.description,
+      descriptionAr: a.descriptionAr ?? '',
+      rentalPrice: a.rentalPrice,
+      priceUnit: a.priceUnit ?? 'month',
+      depositAmount: a.depositAmount,
+      rentalType: a.rentalType,
+      bedrooms: a.bedrooms ?? undefined,
+      bathrooms: a.bathrooms ?? undefined,
+      floor: a.floor ?? undefined,
+      furnishedStatus: a.furnishedStatus ?? undefined,
+      images: (a.images ?? []).join('\n'),
+      ownerName: a.ownerName,
+      ownerPhone: a.ownerPhone,
+    });
+    setModalOpen(true);
+  }
+
+  function openCreate() {
+    setEditing(null);
+    form.resetFields();
+    setModalOpen(true);
+  }
+
+  async function onSave(values: Record<string, unknown>) {
     const imageLines = String(values.images ?? '')
       .split('\n')
       .map((s) => s.trim())
       .filter(Boolean);
-    try {
-      await createApartment({
+    const unchangedImages =
+      editing && editing.images?.length === imageLines.length && editing.images.every((u, i) => u === imageLines[i]);
+    const body = {
         buildingId: String(values.buildingId),
         packageId: values.packageId ? String(values.packageId) : null,
         title: String(values.title),
@@ -84,15 +118,26 @@ export function ApartmentsPage() {
         floor: optionalNumber(values.floor),
         furnishedStatus: (values.furnishedStatus as ApartmentAdminItem['furnishedStatus']) ?? null,
         images: imageLines,
-        imagePublicIds: imageLines.map(() => 'manual'),
+        imagePublicIds:
+          unchangedImages && editing?.imagePublicIds?.length === imageLines.length
+            ? editing.imagePublicIds
+            : imageLines.map(() => 'manual'),
         ownerName: String(values.ownerName),
         ownerPhone: String(values.ownerPhone),
-      }).unwrap();
-      message.success('Apartment created and live on the website.');
+    };
+    try {
+      if (editing) {
+        await updateApartment({ id: editing._id, ...body }).unwrap();
+        message.success('Apartment updated.');
+      } else {
+        await createApartment(body).unwrap();
+        message.success('Apartment created and live on the website.');
+      }
       setModalOpen(false);
+      setEditing(null);
       form.resetFields();
     } catch {
-      message.error('Could not create the apartment. Check the fields.');
+      message.error(editing ? 'Could not save the apartment. Check the fields.' : 'Could not create the apartment. Check the fields.');
     }
   }
 
@@ -206,6 +251,9 @@ export function ApartmentsPage() {
               </Button>
             </Popconfirm>
           )}
+          <Button size="small" onClick={() => openEdit(a)}>
+            Edit
+          </Button>
           <Button
             size="small"
             onClick={() =>
@@ -254,7 +302,7 @@ export function ApartmentsPage() {
               label: s,
             }))}
           />
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setModalOpen(true)}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => openCreate()}>
             Add apartment
           </Button>
         </div>
@@ -269,15 +317,18 @@ export function ApartmentsPage() {
       />
 
       <Modal
-        title="Add apartment"
+        title={editing ? 'Edit apartment' : 'Add apartment'}
         open={modalOpen}
-        onCancel={() => setModalOpen(false)}
+        onCancel={() => {
+          setModalOpen(false);
+          setEditing(null);
+        }}
         onOk={() => form.submit()}
-        confirmLoading={creating}
-        okText="Create"
+        confirmLoading={creating || updating}
+        okText={editing ? 'Save' : 'Create'}
         destroyOnClose
       >
-        <Form form={form} layout="vertical" onFinish={onCreate} preserve={false}>
+        <Form form={form} layout="vertical" onFinish={onSave} preserve={false}>
           <Form.Item name="buildingId" label="Building" rules={[{ required: true }]}>
             <Select
               options={buildings.map((b) => ({ value: b._id, label: b.name }))}

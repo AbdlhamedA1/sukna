@@ -6,7 +6,9 @@ export type AvailabilityStatus = 'available' | 'rented';
 export interface ApartmentAdminItem {
   _id: string;
   title: string;
+  titleAr?: string;
   description: string;
+  descriptionAr?: string;
   rentalPrice: number;
   priceUnit?: 'month' | 'term' | 'bed';
   depositAmount?: number;
