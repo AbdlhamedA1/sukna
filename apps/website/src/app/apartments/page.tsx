@@ -27,6 +27,9 @@ export default function ApartmentsPage() {
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<ListResponse['data'] | null>(null);
   const [loading, setLoading] = useState(true);
+  // The query string is read once on mount; the first fetch waits for it so an
+  // unfiltered response can never overwrite a filtered one (hero search / shared links).
+  const [urlReady, setUrlReady] = useState(false);
 
   // The landing search and shared links carry the filters in the query string.
   // Read them once on mount so the catalog opens already filtered.
@@ -53,9 +56,11 @@ export default function ApartmentsPage() {
         areaId: fromUrl.areaId,
       });
     }
+    setUrlReady(true);
   }, []);
 
   useEffect(() => {
+    if (!urlReady) return;
     setLoading(true);
     const params = new URLSearchParams();
     Object.entries(filters).forEach(([key, value]) => {
@@ -67,7 +72,7 @@ export default function ApartmentsPage() {
       .then((res) => setResult(res.data))
       .catch(() => setResult(null))
       .finally(() => setLoading(false));
-  }, [filters, page]);
+  }, [filters, page, urlReady]);
 
   return (
     <main className="min-h-screen bg-brand-canvas">

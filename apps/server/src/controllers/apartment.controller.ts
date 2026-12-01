@@ -38,7 +38,7 @@ async function applyPackage(apartment: InstanceType<typeof Apartment>, packageId
 }
 
 /** Never expose these fields on public reads. */
-const PUBLIC_PROJECTION = '-ownerPhone -internalAdminNotes';
+const PUBLIC_PROJECTION = '-ownerPhone -ownerName -internalAdminNotes';
 
 const SORTS: Record<string, Record<string, 1 | -1>> = {
   newest: { createdAt: -1 },
