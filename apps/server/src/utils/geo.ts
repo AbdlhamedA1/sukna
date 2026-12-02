@@ -17,6 +17,8 @@ export function parseCoords(url: string): LatLng | null {
   if (pin) return valid(Number(pin[1]), Number(pin[2]));
   const at = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
   if (at) return valid(Number(at[1]), Number(at[2]));
+  const search = url.match(/\/maps\/(?:search|place)\/(-?\d+\.\d+),\+?\s*(-?\d+\.\d+)/);
+  if (search) return valid(Number(search[1]), Number(search[2]));
   const q = url.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i);
   if (q) return valid(Number(q[1]), Number(q[2]));
   return null;
