@@ -81,7 +81,7 @@ export async function listApartments(req: Request, res: Response, next: NextFunc
 
     const filter: Record<string, unknown> = { ...PUBLIC_LISTING };
     if (q.rentalType) filter.rentalType = q.rentalType;
-    if (q.bedrooms) filter.bedrooms = q.bedrooms;
+    if (q.bedrooms) filter.bedrooms = { $gte: q.bedrooms }; // UI offers "N+"
     if (q.bathrooms) filter.bathrooms = q.bathrooms;
     if (q.floor !== undefined) filter.floor = q.floor;
     if (q.furnishedStatus) filter.furnishedStatus = q.furnishedStatus;

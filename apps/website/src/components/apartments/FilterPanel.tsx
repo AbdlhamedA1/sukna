@@ -130,6 +130,7 @@ export function FilterPanel({ filters, onChange, initialLocation }: FilterPanelP
         <p className="mb-2 text-sm font-semibold text-brand-ink">{t('cat.location')}</p>
         <LocationCascade
           initial={initialLocation}
+          value={{ governorateId: filters.governorateId, cityId: filters.cityId, areaId: filters.areaId }}
           onChange={(sel) => set(sel)}
           className="grid grid-cols-1 gap-2 sm:grid-cols-1"
         />

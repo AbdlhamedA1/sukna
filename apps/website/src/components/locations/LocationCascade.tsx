@@ -23,6 +23,8 @@ interface LocationCascadeProps {
   onChange: (selection: LocationSelection) => void;
   className?: string;
   initial?: LocationSelection;
+  /** When given, the selects are controlled by this value (so Clear / reopening stay in sync). */
+  value?: LocationSelection;
 }
 
 const selectClass =
@@ -33,12 +35,15 @@ const selectClass =
  * Each tier unlocks once its parent is chosen; changing a parent resets the
  * tiers below it.
  */
-export function LocationCascade({ onChange, className, initial }: LocationCascadeProps) {
+export function LocationCascade({ onChange, className, initial, value }: LocationCascadeProps) {
   const { t, pick } = useI18n();
   const [tree, setTree] = useState<LocationNode[]>([]);
-  const [governorateId, setGovernorateId] = useState(initial?.governorateId ?? '');
-  const [cityId, setCityId] = useState(initial?.cityId ?? '');
-  const [areaId, setAreaId] = useState(initial?.areaId ?? '');
+  const [govState, setGovernorateId] = useState(initial?.governorateId ?? '');
+  const [cityState, setCityId] = useState(initial?.cityId ?? '');
+  const [areaState, setAreaId] = useState(initial?.areaId ?? '');
+  const governorateId = value ? (value.governorateId ?? '') : govState;
+  const cityId = value ? (value.cityId ?? '') : cityState;
+  const areaId = value ? (value.areaId ?? '') : areaState;
 
   useEffect(() => {
     apiFetch<{ data: { tree: LocationNode[] } }>('/locations/tree')
@@ -65,7 +70,7 @@ export function LocationCascade({ onChange, className, initial }: LocationCascad
           setGovernorateId(e.target.value);
           setCityId('');
           setAreaId('');
-          onChange({ governorateId: e.target.value || undefined });
+          onChange({ governorateId: e.target.value || undefined, cityId: undefined, areaId: undefined });
         }}
       >
         <option value="">{t('loc.gov')}</option>
@@ -84,7 +89,7 @@ export function LocationCascade({ onChange, className, initial }: LocationCascad
         onChange={(e) => {
           setCityId(e.target.value);
           setAreaId('');
-          onChange({ governorateId, cityId: e.target.value || undefined });
+          onChange({ governorateId: governorateId || undefined, cityId: e.target.value || undefined, areaId: undefined });
         }}
       >
         <option value="">{t('loc.city')}</option>
@@ -102,7 +107,7 @@ export function LocationCascade({ onChange, className, initial }: LocationCascad
         disabled={!cityId || areas.length === 0}
         onChange={(e) => {
           setAreaId(e.target.value);
-          onChange({ governorateId, cityId, areaId: e.target.value || undefined });
+          onChange({ governorateId: governorateId || undefined, cityId: cityId || undefined, areaId: e.target.value || undefined });
         }}
       >
         <option value="">{t('loc.area')}</option>
