@@ -4,7 +4,7 @@ import { Types } from 'mongoose';
 import { httpError } from '../middleware/errorHandler.js';
 import { Building } from '../models/Building.js';
 import { Landmark } from '../models/Landmark.js';
-import { distanceMeters, walkMinutes, type LatLng } from '../utils/geo.js';
+import { coordsFromMapsUrl, distanceMeters, walkMinutes, type LatLng } from '../utils/geo.js';
 
 const RADIUS_M = 600;
 const MAX_LANDMARK_KM = 8;
@@ -70,7 +70,15 @@ export async function getBuildingArea(req: Request, res: Response, next: NextFun
     if (!Types.ObjectId.isValid(req.params.id)) throw httpError(404, 'Building not found.');
     const building = await Building.findOne({ _id: req.params.id, isDeleted: false, isActive: true });
     if (!building) throw httpError(404, 'Building not found.');
-    const here = building.location;
+    let here = building.location;
+    if (!here && building.googleMapsUrl) {
+      // Self-heal: link was saved before its format could be read; resolve it now.
+      const c = await coordsFromMapsUrl(building.googleMapsUrl);
+      if (c) {
+        here = c;
+        await Building.updateOne({ _id: building._id }, { $set: { location: c, services: null } });
+      }
+    }
     if (!here) {
       res.json({ success: true, data: { hasLocation: false, landmarks: [], services: null } });
       return;
