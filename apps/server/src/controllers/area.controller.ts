@@ -24,31 +24,96 @@ const OVERPASS_ENDPOINTS = [
   'https://overpass-api.de/api/interpreter',
 ];
 
-async function fetchCounts(p: LatLng): Promise<Record<string, number> | null> {
-  const body = `[out:json][timeout:15];(${Object.entries(CATEGORIES)
+const PLACE_RADIUS_M = 1500;
+const FAR_PLACE_RADIUS_M = 3000;
+const CACHE_VERSION = 2;
+
+interface OsmElement {
+  lat?: number;
+  lon?: number;
+  center?: { lat: number; lon: number };
+  tags?: Record<string, string>;
+}
+export interface NearbyPlace {
+  name: string;
+  nameEn?: string;
+  kind: string;
+  lat: number;
+  lng: number;
+}
+
+/** Notable named place kinds shown in "Around this building". */
+function placeKind(t: Record<string, string>): string | null {
+  const a = t.amenity;
+  if (a === 'university' || a === 'college') return 'university';
+  if (a === 'school' || a === 'kindergarten') return 'school';
+  if (a === 'hospital' || a === 'clinic') return 'health';
+  if (a === 'pharmacy') return 'pharmacy';
+  if (a === 'place_of_worship') return 'worship';
+  if (a === 'marketplace' || (t.shop && /^(supermarket|mall|convenience|greengrocer)$/.test(t.shop))) return 'market';
+  if (a && /^(restaurant|cafe|fast_food)$/.test(a)) return 'food';
+  if (a === 'bank') return 'bank';
+  if (a === 'bus_station') return 'transport';
+  return null;
+}
+
+async function fetchArea(p: LatLng): Promise<{ counts: Record<string, number>; places: NearbyPlace[] } | null> {
+  const named = [
+    'nwr["name"]["amenity"~"^(school|kindergarten|hospital|clinic|pharmacy|place_of_worship|marketplace|restaurant|cafe|fast_food|bank|bus_station)$"]',
+    'nwr["name"]["shop"~"^(supermarket|mall|convenience|greengrocer)$"]',
+  ]
+    .map((f) => `${f}(around:${PLACE_RADIUS_M},${p.lat},${p.lng});`)
+    .join('');
+  const uni = `nwr["amenity"~"^(university|college)$"](around:${FAR_PLACE_RADIUS_M},${p.lat},${p.lng});`;
+  const body = `[out:json][timeout:20];(${Object.entries(CATEGORIES)
     .map(([k, f]) => `nwr[${f}](around:${RADIUS_M},${p.lat},${p.lng});`)
-    .join('')});out tags center 200;`;
+    .join('')}${named}${uni});out tags center 600;`;
   for (const endpoint of OVERPASS_ENDPOINTS) {
     try {
       const res = await fetch(endpoint, {
         method: 'POST',
         body: `data=${encodeURIComponent(body)}`,
         headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'SuknaStudentHousing/1.0' },
-        signal: AbortSignal.timeout(12000),
+        signal: AbortSignal.timeout(20000),
       });
       if (!res.ok) continue;
-      const json = (await res.json()) as { elements: { tags?: Record<string, string> }[] };
+      const json = (await res.json()) as { elements: OsmElement[] };
       const counts: Record<string, number> = Object.fromEntries(Object.keys(CATEGORIES).map((k) => [k, 0]));
+      const seen = new Set<string>();
+      const found: (NearbyPlace & { meters: number })[] = [];
       for (const el of json.elements) {
         const t = el.tags ?? {};
-        if (t.shop && /^(supermarket|convenience|bakery|greengrocer|butcher|mall|general)$/.test(t.shop)) counts.grocery += 1;
-        else if (t.amenity === 'pharmacy') counts.pharmacy += 1;
-        else if (t.amenity && /^(clinic|hospital|doctors|dentist)$/.test(t.amenity)) counts.health += 1;
-        else if (t.amenity && /^(restaurant|cafe|fast_food)$/.test(t.amenity)) counts.food += 1;
-        else if (t.amenity === 'bank' || t.amenity === 'atm') counts.money += 1;
-        else if (t.highway === 'bus_stop') counts.transport += 1;
+        const lat = el.lat ?? el.center?.lat;
+        const lng = el.lon ?? el.center?.lon;
+        if (lat === undefined || lng === undefined) continue;
+        const meters = distanceMeters(p, { lat, lng });
+        if (meters <= RADIUS_M) {
+          if (t.shop && /^(supermarket|convenience|bakery|greengrocer|butcher|mall|general)$/.test(t.shop)) counts.grocery += 1;
+          else if (t.amenity === 'pharmacy') counts.pharmacy += 1;
+          else if (t.amenity && /^(clinic|hospital|doctors|dentist)$/.test(t.amenity)) counts.health += 1;
+          else if (t.amenity && /^(restaurant|cafe|fast_food)$/.test(t.amenity)) counts.food += 1;
+          else if (t.amenity === 'bank' || t.amenity === 'atm') counts.money += 1;
+          else if (t.highway === 'bus_stop') counts.transport += 1;
+        }
+        const kind = placeKind(t);
+        const name = t['name:ar'] || t.name;
+        if (!kind || !name) continue;
+        if (meters > (kind === 'university' ? FAR_PLACE_RADIUS_M : PLACE_RADIUS_M)) continue;
+        const key = `${kind}:${name}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        found.push({ name, nameEn: t['name:en'], kind, lat, lng, meters });
       }
-      return counts;
+      found.sort((x, y) => x.meters - y.meters);
+      const perKind: Record<string, number> = {};
+      const places: NearbyPlace[] = [];
+      for (const f of found) {
+        perKind[f.kind] = (perKind[f.kind] ?? 0) + 1;
+        if (perKind[f.kind] > 2) continue; // keep the list varied
+        places.push({ name: f.name, nameEn: f.nameEn, kind: f.kind, lat: f.lat, lng: f.lng });
+        if (places.length >= 8) break;
+      }
+      return { counts, places };
     } catch {
       /* try the next mirror */
     }
@@ -94,19 +159,27 @@ export async function getBuildingArea(req: Request, res: Response, next: NextFun
       .sort((a, b) => a.meters - b.meters)
       .slice(0, 3);
 
-    const cached = building.services as { computedAt: Date } | null;
-    let services = building.services as
-      | { computedAt: Date; counts: Record<string, number>; level: string }
-      | null;
-    if (!services || Date.now() - new Date(cached!.computedAt).getTime() > REFRESH_MS) {
-      const counts = await fetchCounts(here);
-      if (counts) {
-        services = { computedAt: new Date(), counts, level: levelOf(counts) };
+    type Svc = { computedAt: Date; counts: Record<string, number>; level: string; places?: NearbyPlace[]; v?: number };
+    let services = building.services as Svc | null;
+    if (!services || services.v !== CACHE_VERSION || Date.now() - new Date(services.computedAt).getTime() > REFRESH_MS) {
+      const data = await fetchArea(here);
+      if (data) {
+        services = { computedAt: new Date(), counts: data.counts, level: levelOf(data.counts), places: data.places, v: CACHE_VERSION };
         await Building.updateOne({ _id: building._id }, { $set: { services } });
       }
     }
-    const out = services ? { ...services, level: levelOf(services.counts) } : null; // re-derive so old caches pick up rule changes
-    res.json({ success: true, data: { hasLocation: true, radiusMeters: RADIUS_M, landmarks, services: out } });
+    const out = services ? { computedAt: services.computedAt, counts: services.counts, level: levelOf(services.counts) } : null; // re-derive so old caches pick up rule changes
+    // Merge notable OpenStreetMap places with the manual landmarks; manual ones win duplicates.
+    const manual = landmarks.map((l) => ({ ...l, kind: l.type }));
+    const auto = (services?.places ?? [])
+      .filter((pl) => !landmarks.some((m) => m.name.trim().toLowerCase() === pl.name.trim().toLowerCase()))
+      .filter((pl) => !lm.some((m) => distanceMeters({ lat: m.lat, lng: m.lng }, { lat: pl.lat, lng: pl.lng }) < 80))
+      .map((pl) => {
+        const meters = distanceMeters(here, { lat: pl.lat, lng: pl.lng });
+        return { name: pl.name, nameEn: pl.nameEn, kind: pl.kind, meters, walkMinutes: walkMinutes(meters) };
+      });
+    const merged = [...manual, ...auto].sort((x, y) => x.meters - y.meters);
+    res.json({ success: true, data: { hasLocation: true, radiusMeters: RADIUS_M, landmarks: merged, services: out } });
   } catch (err) {
     next(err);
   }

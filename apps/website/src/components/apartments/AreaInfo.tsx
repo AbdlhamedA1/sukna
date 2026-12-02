@@ -8,7 +8,7 @@ import { useI18n } from '../../lib/i18n';
 interface Area {
   hasLocation: boolean;
   radiusMeters?: number;
-  landmarks: { name: string; meters: number; walkMinutes: number }[];
+  landmarks: { name: string; nameEn?: string; meters: number; walkMinutes: number }[];
   services: { counts: Record<string, number>; level: 'well_served' | 'some' | 'far' | 'unknown' } | null;
 }
 
@@ -22,7 +22,7 @@ const LEVEL_CLS = {
 const KEYS = ['grocery', 'pharmacy', 'health', 'food', 'money', 'transport'] as const;
 
 export function AreaInfo({ buildingId }: { buildingId: string }) {
-  const { t, num, dist } = useI18n();
+  const { t, num, dist, lang } = useI18n();
   const [area, setArea] = useState<Area | null | undefined>(undefined);
 
   useEffect(() => {
@@ -44,8 +44,8 @@ export function AreaInfo({ buildingId }: { buildingId: string }) {
       {area.landmarks.length > 0 && (
         <ul className="mt-3 space-y-2 text-sm">
           {area.landmarks.map((l) => (
-            <li key={l.name} className="flex items-start justify-between gap-3">
-              <span className="text-brand-ink">{l.name}</span>
+            <li key={`${l.name}-${l.meters}`} className="flex items-start justify-between gap-3">
+              <span className="text-brand-ink">{lang === 'ar' ? l.name : l.nameEn || l.name}</span>
               <span className="shrink-0 font-semibold text-brand-primary">
                 {dist(l.meters)} <span className="font-normal text-brand-muted">{t('area.walk', { n: num(l.walkMinutes) })}</span>
               </span>
@@ -54,7 +54,7 @@ export function AreaInfo({ buildingId }: { buildingId: string }) {
         </ul>
       )}
 
-      {area.services && lvl && (
+      {area.services && lvl && !(area.services.level === 'unknown' && area.landmarks.length > 0) && (
         <div className="mt-4 border-t border-brand-border pt-4">
           <span className={`inline-block rounded-full px-3 py-1 text-sm font-semibold ${lvl.cls}`}>{lvl.label}</span>
           {area.services.level === 'unknown' ? null : (
