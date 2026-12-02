@@ -26,7 +26,7 @@ const OVERPASS_ENDPOINTS = [
 
 const PLACE_RADIUS_M = 1500;
 const FAR_PLACE_RADIUS_M = 3000;
-const CACHE_VERSION = 2;
+const CACHE_VERSION = 3;
 
 interface OsmElement {
   lat?: number;
@@ -98,6 +98,7 @@ async function fetchArea(p: LatLng): Promise<{ counts: Record<string, number>; p
         const kind = placeKind(t);
         const name = t['name:ar'] || t.name;
         if (!kind || !name) continue;
+        if (/^(mosque|church|school|pharmacy|hospital|clinic|bank|market|restaurant|cafe|university|college)$/i.test(name.trim())) continue; // generic tag, not a real name
         if (meters > (kind === 'university' ? FAR_PLACE_RADIUS_M : PLACE_RADIUS_M)) continue;
         const key = `${kind}:${name}`;
         if (seen.has(key)) continue;
