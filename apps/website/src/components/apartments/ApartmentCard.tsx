@@ -64,7 +64,7 @@ export function ApartmentCard({ apartment }: { apartment: ApartmentListItem }) {
         <p className="line-clamp-1 text-sm text-brand-muted">
           {buildingName} &middot; {street}
         </p>
-        {nearest && nearest.m <= 8000 ? (
+        {nearest && nearest.m <= 500 ? (
           <p className="mt-0.5 w-fit rounded-full bg-brand-primary-soft px-2.5 py-1 text-xs font-semibold text-brand-primary">
             {t('card.from', { d: dist(nearest.m), name: nearest.name })}
           </p>
