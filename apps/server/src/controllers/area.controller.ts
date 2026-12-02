@@ -7,7 +7,7 @@ import { Landmark } from '../models/Landmark.js';
 import { coordsFromMapsUrl, distanceMeters, walkMinutes, type LatLng } from '../utils/geo.js';
 
 const RADIUS_M = 600;
-const MAX_LANDMARK_KM = 8;
+const MAX_LANDMARK_M = 500; // manual landmarks only show within this distance of the building
 const REFRESH_MS = 30 * 24 * 60 * 60 * 1000;
 
 const CATEGORIES: Record<string, string> = {
@@ -156,7 +156,7 @@ export async function getBuildingArea(req: Request, res: Response, next: NextFun
         const meters = distanceMeters(here, { lat: l.lat, lng: l.lng });
         return { name: l.name, type: l.type, meters, walkMinutes: walkMinutes(meters) };
       })
-      .filter((l) => l.meters <= MAX_LANDMARK_KM * 1000)
+      .filter((l) => l.meters <= MAX_LANDMARK_M)
       .sort((a, b) => a.meters - b.meters)
       .slice(0, 3);
 
