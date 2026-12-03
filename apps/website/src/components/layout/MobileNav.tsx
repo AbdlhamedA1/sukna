@@ -148,7 +148,7 @@ export function MobileNav() {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2 py-2">
+        <nav className="min-h-0 flex-1 overflow-y-auto px-2 py-2">
           <DrawerLink href="/" label={t('nav.home')} icon={<HomeIcon />} onClick={close} />
           <DrawerLink href="/apartments" label={t('nav.homes')} icon={<HomesIcon />} onClick={close} />
           <DrawerLink href="/packages" label={t('nav.packages')} icon={<PackageIcon />} onClick={close} />
