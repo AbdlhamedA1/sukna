@@ -9,6 +9,7 @@ import { FormField } from '../../../components/auth/FormField';
 import { SubmitButton } from '../../../components/auth/SubmitButton';
 import { apiFetch } from '../../../lib/api';
 import { useI18n } from '../../../lib/i18n';
+import { setSessionUser, type SessionUser } from '../../../lib/session';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -22,13 +23,14 @@ export default function LoginPage() {
     setLoading(true);
     const form = new FormData(event.currentTarget);
     try {
-      await apiFetch('/auth/login', {
+      const res = await apiFetch<{ data: { user: SessionUser } }>('/auth/login', {
         method: 'POST',
         body: JSON.stringify({
           email: form.get('email'),
           password: form.get('password'),
         }),
       });
+      setSessionUser(res.data.user);
       router.push('/');
       router.refresh();
     } catch (err) {
