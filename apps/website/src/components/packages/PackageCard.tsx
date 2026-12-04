@@ -21,7 +21,7 @@ export function PackageCard({ pkg, large = false }: { pkg: Pkg; large?: boolean 
   const benefits = lang === 'ar' && pkg.benefitsAr && pkg.benefitsAr.length > 0 ? pkg.benefitsAr : pkg.benefits;
   return (
     <div
-      className={`flex h-full flex-col rounded-3xl border bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-xl ${pkg.isFeatured ? 'border-brand-accent ring-2 ring-brand-accent/30' : 'border-brand-border'}`}
+      className={`flex h-full flex-col rounded-3xl border bg-white p-7 shadow-sm transition hover:shadow-xl ${pkg.isFeatured ? 'border-brand-accent ring-2 ring-brand-accent/30' : 'border-brand-border'}`}
     >
       {pkg.isFeatured && (
         <span className="mb-3 w-fit rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-brand-primary">{t('pk.popular')}</span>
