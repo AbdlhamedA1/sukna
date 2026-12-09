@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
   const title = price ? `${apartment.title} — ${price}` : String(apartment.title ?? 'Home');
   const description =
     (apartment.description ?? '').trim().slice(0, 155) ||
-    `${apartment.title ?? 'Home'} in ${apartment.buildingId?.name ?? 'Upper Egypt'} on SUKNA.`;
+    `${apartment.title ?? 'Home'} in ${apartment.buildingId?.name ?? 'Egypt'} on SUKNA.`;
   const image = apartment.images?.[0];
 
   return {

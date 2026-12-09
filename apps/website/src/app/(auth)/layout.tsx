@@ -13,9 +13,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <p className="max-w-xs text-sm text-white/80">
           {t('authl.tag')}
         </p>
-        <span className="mt-2 rounded-full bg-white/10 px-4 py-1 text-xs font-medium">
-          {t('hero.badge')}
-        </span>
       </aside>
 
       <section className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">

@@ -238,14 +238,14 @@ export function LocationsPage() {
             label={t('Name (English)')}
             rules={[{ required: true, min: 2, message: t('At least 2 characters.') }]}
           >
-            <Input placeholder="Qena" />
+            <Input placeholder="Cairo" />
           </Form.Item>
           <Form.Item
             name="nameAr"
             label={t('Name (Arabic)')}
             rules={[{ required: true, min: 2, message: t('At least 2 characters.') }]}
           >
-            <Input placeholder="قنا" dir="rtl" />
+            <Input placeholder="القاهرة" dir="rtl" />
           </Form.Item>
           <Form.Item name="displayOrder" label={t('Display order')} initialValue={0}>
             <InputNumber min={0} max={10000} className="w-full" />

@@ -2,7 +2,7 @@
   "name": "sukna",
   "version": "0.1.0",
   "private": true,
-  "description": "SUKNA (سُكنا) — Student & Residential Housing Marketplace for Upper Egypt (Qena, Sohag, Minya)",
+  "description": "SUKNA (سُكنا) — Verified Housing Marketplace Across Egypt",
   "workspaces": [
     "apps/website",
     "apps/dashboard",

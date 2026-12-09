@@ -15,9 +15,9 @@ const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-cairo', di
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? 'https://suknawebsite-production.up.railway.app';
 
-const siteTitle = 'SUKNA — سُكنا | Student Housing in Upper Egypt';
+const siteTitle = 'SUKNA — سُكنا | Verified Housing Across Egypt';
 const siteDescription =
-  'SUKNA is a verified student and residential housing discovery marketplace for Qena, Sohag, and Minya.';
+  'SUKNA is a verified residential housing discovery marketplace across Egypt.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
