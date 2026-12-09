@@ -41,6 +41,24 @@ function renderOtpEmail(payload: OtpEmailPayload) {
 
 export async function sendOtpEmail(payload: OtpEmailPayload): Promise<void> {
   const { subject, html, text } = renderOtpEmail(payload);
+
+  // Production path: a small mail relay holds the SMTP credentials, so the API
+  // only needs the relay URL and the shared secret.
+  const relayUrl = process.env.RELAY_URL;
+  const relaySecret = process.env.RELAY_SECRET;
+
+  if (relayUrl && relaySecret) {
+    const response = await fetch(relayUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-relay-secret': relaySecret },
+      body: JSON.stringify({ to: payload.to, subject, html, text }),
+    });
+    if (!response.ok) {
+      throw new Error(`Mail relay send failed: ${response.status}`);
+    }
+    return;
+  }
+
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.MAIL_FROM_EMAIL;
 
